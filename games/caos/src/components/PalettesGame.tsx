@@ -653,22 +653,39 @@ function findClosestMarkers(hexColor: string): MarkerMatch[] {
   return allDistances.slice(0, 3).map(item => item.marker);
 }
 
+// Vista de la paleta: franjas (tira de colores de arriba a abajo) o fichas (muestras con el marcador más parecido).
+// Se recuerda la última elegida en este navegador.
+type Vista = 'franjas' | 'fichas';
+const CLAVE_VISTA = 'caos-vista-paleta';
+function vistaGuardada(): Vista {
+  try { return localStorage.getItem(CLAVE_VISTA) === 'fichas' ? 'fichas' : 'franjas'; } catch { return 'franjas'; }
+}
+
 export function PalettesGame({ onSelectMode }: PalettesGameProps) {
   const [currentPalette, setCurrentPalette] = useState<Palette>(() => {
     const randomIndex = Math.floor(Math.random() * palettes.length);
     return palettes[randomIndex];
   });
-  const [isAnimating, setIsAnimating] = useState(false);
+  // Cambia en cada paleta nueva: hace que las franjas/fichas vuelvan a entrar animadas
+  const [tanda, setTanda] = useState(0);
+  const [vista, setVista] = useState<Vista>(vistaGuardada);
   const [selectedColor, setSelectedColor] = useState<string | null>(null);
   const [markerMatches, setMarkerMatches] = useState<MarkerMatch[]>([]);
 
   const getNewPalette = () => {
-    setIsAnimating(true);
-    setTimeout(() => {
-      const randomIndex = Math.floor(Math.random() * palettes.length);
-      setCurrentPalette(palettes[randomIndex]);
-      setIsAnimating(false);
-    }, 300);
+    let siguiente = currentPalette;
+    // Nunca repetir la misma paleta dos veces seguidas
+    while (siguiente === currentPalette && palettes.length > 1) {
+      siguiente = palettes[Math.floor(Math.random() * palettes.length)];
+    }
+    setCurrentPalette(siguiente);
+    setTanda((t) => t + 1);
+  };
+
+  const cambiarVista = (v: Vista) => {
+    setVista(v);
+    setTanda((t) => t + 1);
+    try { localStorage.setItem(CLAVE_VISTA, v); } catch { /* sin almacenamiento: no pasa nada */ }
   };
 
   const handleColorClick = (color: string) => {
@@ -684,41 +701,79 @@ export function PalettesGame({ onSelectMode }: PalettesGameProps) {
       </p>
 
       {/* Palette Name */}
-      <p 
-        className={`font-['SF_Pro:Italic',sans-serif] italic leading-[24px] text-[20px] text-center text-[#dedede] pt-4 sm:pt-5 md:pt-6 px-4 transition-all duration-300 flex-shrink-0 ${
-          isAnimating ? 'opacity-0 translate-y-2' : 'opacity-100 translate-y-0'
-        }`}
+      <p
+        key={`nombre-${tanda}`}
+        className="paleta-nombre font-['SF_Pro:Italic',sans-serif] italic leading-[24px] text-[20px] text-center text-[#dedede] pt-4 sm:pt-5 md:pt-6 px-4 flex-shrink-0"
       >
         {currentPalette.name}
       </p>
 
-      {/* Color Grid */}
-      <div className="flex-1 flex items-start justify-center px-4 pt-4 sm:pt-6 md:pt-8 lg:pt-10 pb-[120px] sm:pb-[130px] md:pb-[150px] lg:pb-[180px]">
+      {/* Selector de vista */}
+      <div className="flex justify-center pt-4 flex-shrink-0" role="group" aria-label="Cómo ver la paleta">
+        <div className="flex rounded-full bg-black/20 p-1">
+          {(['franjas', 'fichas'] as Vista[]).map((v) => (
+            <button
+              key={v}
+              onClick={() => cambiarVista(v)}
+              aria-pressed={vista === v}
+              className={`min-h-[36px] px-4 rounded-full text-[14px] font-['SF_Pro:Bold',sans-serif] font-bold transition-colors ${
+                vista === v ? 'bg-white text-[#093641]' : 'text-white/80 hover:text-white'
+              }`}
+            >
+              {v === 'franjas' ? 'Franjas' : 'Fichas'}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Colores */}
+      <div className="flex-1 flex items-start justify-center px-4 pt-4 sm:pt-6 md:pt-8 pb-[120px] sm:pb-[130px] md:pb-[150px] lg:pb-[180px]">
         <div className="w-full max-w-[350px] md:max-w-[400px] lg:max-w-[450px] xl:max-w-[500px]">
-          <div 
-            className={`grid gap-[9.65px] sm:gap-[10px] md:gap-[12px] lg:gap-[14px] transition-all duration-300 ${
-              currentPalette.colors.length === 8 ? 'grid-cols-4 grid-rows-2' : 'grid-cols-2 sm:grid-cols-4'
-            } ${isAnimating ? 'opacity-0 scale-95' : 'opacity-100 scale-100'}`}
-          >
-            {currentPalette.colors.map((color, index) => (
-              <div
-                key={index}
-                className={`rounded-[18px] sm:rounded-[16px] md:rounded-[18px] lg:rounded-[20px] shadow-lg hover:scale-110 transition-transform cursor-pointer ${
-                  currentPalette.colors.length === 8 ? 'h-[112px]' : 'aspect-square'
-                }`}
-                style={{ backgroundColor: color }}
-                title={color}
-                onClick={() => handleColorClick(color)}
-              />
-            ))}
-          </div>
-          
+          {vista === 'franjas' ? (
+            <div
+              key={`franjas-${tanda}`}
+              className="flex h-[clamp(220px,40dvh,380px)] rounded-[20px] overflow-hidden shadow-lg"
+            >
+              {currentPalette.colors.map((color, index) => (
+                <button
+                  key={index}
+                  aria-label={`Ver marcadores parecidos a ${color}`}
+                  className="franja flex-1 cursor-pointer"
+                  style={{ backgroundColor: color, animationDelay: `${index * 45}ms` }}
+                  title={color}
+                  onClick={() => handleColorClick(color)}
+                />
+              ))}
+            </div>
+          ) : (
+            <div key={`fichas-${tanda}`} className={`grid gap-[8px] sm:gap-[10px] md:gap-[12px] ${currentPalette.colors.length <= 4 ? "grid-cols-2 max-w-[300px] mx-auto" : "grid-cols-4"}`}>
+              {currentPalette.colors.map((color, index) => {
+                const parecido = findClosestMarkers(color)[0];
+                return (
+                  <button
+                    key={index}
+                    aria-label={`Ver marcadores parecidos a ${color}`}
+                    className="ficha bg-white rounded-[12px] p-[5px] pb-[7px] shadow-lg cursor-pointer text-left"
+                    style={{ animationDelay: `${index * 55}ms` }}
+                    title={color}
+                    onClick={() => handleColorClick(color)}
+                  >
+                    <span className="block rounded-[8px] aspect-[1/1.1]" style={{ backgroundColor: color }} />
+                    {parecido && (
+                      <span className="block mt-[5px] text-[10px] sm:text-[11px] leading-[1.2] px-[2px] text-[#333] font-['SF_Pro:Bold',sans-serif] font-bold truncate">
+                        {parecido.brand} {parecido.code}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
           {/* Change Palette Button */}
           <button
             onClick={getNewPalette}
-            className={`mt-6 sm:mt-8 md:mt-10 w-full rounded-[16px] py-3 sm:py-4 px-6 flex items-center justify-center gap-3 transition-all duration-300 hover:scale-105 active:scale-95 ${
-              isAnimating ? 'opacity-0 scale-95' : 'opacity-100 scale-100'
-            }`}
+            className="mt-6 sm:mt-8 md:mt-10 w-full rounded-[16px] py-3 sm:py-4 px-6 flex items-center justify-center gap-3 transition-transform duration-300 hover:scale-105 active:scale-95"
           >
             <svg className="w-5 h-5 sm:w-6 sm:h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
