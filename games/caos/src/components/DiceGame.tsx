@@ -29,8 +29,11 @@ type Challenge = {
   type: 'numbered' | 'single';
   title?: string;
   options?: string[];
-  text?: string;
+  text?: (n: number) => string;
 };
+
+// Singular o plural según el número
+const pl = (n: number, uno: string, varios: string) => (n === 1 ? uno : varios);
 
 // Todas las consignas del 1 al 16
 const allChallenges: Challenge[] = [
@@ -141,42 +144,42 @@ const allChallenges: Challenge[] = [
   // Consigna 9
   {
     type: 'single',
-    text: "Ese número marca cuántas veces podés repetir un color, forma o figura"
+    text: (n) => n === 1 ? 'No podés repetir ningún color, forma ni figura: cada cosa va 1 sola vez' : `Podés repetir un color, forma o figura hasta ${n} veces`
   },
   // Consigna 10
   {
     type: 'single',
-    text: "Ese número decide cuántos colores podés usar. Sin excepciones"
+    text: (n) => `Podés usar ${pl(n, '1 solo color', `${n} colores`)}. Sin excepciones`
   },
   // Consigna 11
   {
     type: 'single',
-    text: "Agregá esa cantidad de texturas distintas. Las que te inspiren"
+    text: (n) => `Agregá ${pl(n, '1 textura. La que te inspire', `${n} texturas distintas. Las que te inspiren`)}`
   },
   // Consigna 12
   {
     type: 'single',
-    text: "Agregá esa cantidad de globos"
+    text: (n) => `Agregá ${pl(n, '1 globo', `${n} globos`)}`
   },
   // Consigna 13
   {
     type: 'single',
-    text: "Agregá esa cantidad de nubes con caras. Felices, confundidas, lo que salga"
+    text: (n) => `Agregá ${pl(n, '1 nube con cara. Feliz, confundida, lo que salga', `${n} nubes con caras. Felices, confundidas, lo que salga`)}`
   },
   // Consigna 14
   {
     type: 'single',
-    text: "Creá esa cantidad de puertas diminutas que parecen tener historias propias"
+    text: (n) => `Creá ${pl(n, '1 puerta diminuta que parece tener su propia historia', `${n} puertas diminutas que parecen tener historias propias`)}`
   },
   // Consigna 15
   {
     type: 'single',
-    text: "Agregá esa cantidad de señales o flechas que apuntan a cualquier lado"
+    text: (n) => `Agregá ${pl(n, '1 señal o flecha que apunta a cualquier lado', `${n} señales o flechas que apuntan a cualquier lado`)}`
   },
   // Consigna 16
   {
     type: 'single',
-    text: "Agregá esa cantidad de flores"
+    text: (n) => `Agregá ${pl(n, '1 flor', `${n} flores`)}`
   }
 ];
 
@@ -284,10 +287,13 @@ export function DiceGame({ onSelectMode, onVolver }: DiceGameProps) {
             {currentChallenge.type === 'numbered' && currentChallenge.options ? (
               <>
                 <p className="m-0 font-['Capriola',sans-serif] text-[22px] md:text-[30px] leading-[1.2] text-[#703811]">{currentChallenge.title}</p>
-                <p className="m-0 text-[18px] md:text-[24px] leading-[1.4] text-[#4a250b]">{currentChallenge.options[diceValue - 1]}</p>
+                <p className="m-0 text-[18px] md:text-[24px] leading-[1.4] text-[#4a250b]">
+                  <span className="inline-flex items-center justify-center w-[1.5em] h-[1.5em] mr-2 rounded-full bg-[#703811] text-white font-['Capriola',sans-serif] text-[0.85em] align-[0.1em]">{diceValue}</span>
+                  {currentChallenge.options[diceValue - 1]}
+                </p>
               </>
             ) : (
-              <p className="m-0 text-[18px] md:text-[24px] leading-[1.4] text-[#703811]">{currentChallenge.text}</p>
+              <p className="m-0 text-[18px] md:text-[24px] leading-[1.4] text-[#703811]">{currentChallenge.text?.(diceValue)}</p>
             )}
           </div>
           <BotonOtra modo="dados" onClick={rollDice} icono="dado">Tirar otra vez</BotonOtra>
