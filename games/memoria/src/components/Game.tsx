@@ -2583,6 +2583,13 @@ function Volteo({
 // Cuando una carta con hielo, fuego, tierra, magia o nube se da vuelta o se desbloquea,
 // suelta partículas que tienen que ver con lo que era (no hay movimiento continuo).
 type Especial = "hielo" | "fuego" | "tierra" | "magia" | "nube";
+// Efectos al formar un par, según el elemento del personaje (su fila en la planilla de personajes)
+type Efecto = Especial | "aire" | "hojas" | "agua";
+const ELEMENTOS: Efecto[] = ["magia", "fuego", "aire", "hojas", "agua"]; // mágicos, fuego, aire, tierra, agua
+function efectoDePar(card: Card): Efecto | null {
+  if (card.monsterId < 0 || card.monsterId > 19) return null; // cartas especiales
+  return ELEMENTOS[Math.floor(card.monsterId / 4)];
+}
 
 function especialDe(card: Card): Especial | null {
   if (card.isBuried) return "tierra";
@@ -2593,15 +2600,18 @@ function especialDe(card: Card): Especial | null {
   return null;
 }
 
-const RAFAGAS: Record<Especial, { colores: string[]; cantidad: number; anillo: string }> = {
+const RAFAGAS: Record<Efecto, { colores: string[]; cantidad: number; anillo: string }> = {
   hielo: { colores: ["#ffffff", "#d6f0ff", "#a9dcff"], cantidad: 12, anillo: "rgba(190,230,255,0.7)" },
   fuego: { colores: ["#ffd27a", "#ff9a2e", "#ff6a1a"], cantidad: 12, anillo: "rgba(255,150,60,0.6)" },
   tierra: { colores: ["#8a5f36", "#6b4a2b", "#a87b4c"], cantidad: 12, anillo: "rgba(140,100,60,0.45)" },
   magia: { colores: ["#ffffff", "#e2b6ff", "#c77dff"], cantidad: 10, anillo: "rgba(210,150,255,0.7)" },
   nube: { colores: ["#ffffff", "#efe9f7"], cantidad: 7, anillo: "rgba(255,255,255,0.5)" },
+  aire: { colores: ["#ffffff", "#e6f4ff"], cantidad: 8, anillo: "rgba(200,235,255,0.55)" },
+  hojas: { colores: ["#f6a6b8", "#6fbf73", "#ff8fa3", "#4f9a55"], cantidad: 9, anillo: "rgba(120,190,120,0.5)" },
+  agua: { colores: ["#cfefff", "#9fd8ff", "#ffffff"], cantidad: 9, anillo: "rgba(140,200,255,0.6)" },
 };
 
-function Rafaga({ tipo }: { tipo: Especial }) {
+function Rafaga({ tipo }: { tipo: Efecto }) {
   const r = RAFAGAS[tipo];
   // Posiciones al azar, calculadas una sola vez por ráfaga
   const [particulas] = useState(() =>
@@ -2612,10 +2622,13 @@ function Rafaga({ tipo }: { tipo: Especial }) {
       let y = Math.sin(angulo) * distancia;
       if (tipo === "fuego") { x *= 0.6; y = -Math.abs(y) - 25; }       // las chispas suben
       if (tipo === "tierra") { x *= 0.8; y = Math.abs(y) * 0.5 + 35; } // la tierra cae
+      if (tipo === "agua") { x *= 0.7; y = -Math.abs(y) - 20; }         // las burbujas suben
+      if (tipo === "aire") { x *= 1.25; y = y * 0.35 - 12; }            // el soplido se va de costado
+      if (tipo === "hojas") { x *= 0.9; y = Math.abs(y) * 0.4 + 30; }   // pétalos y hojas caen
       return {
         x, y,
         color: r.colores[i % r.colores.length],
-        tam: tipo === "nube" ? 22 + Math.random() * 14 : 5 + Math.random() * 5,
+        tam: tipo === "nube" ? 22 + Math.random() * 14 : tipo === "aire" ? 9 + Math.random() * 8 : tipo === "agua" ? 6 + Math.random() * 7 : 5 + Math.random() * 5,
         giro: Math.random() * 360,
         demora: Math.random() * 0.08,
       };
@@ -2642,11 +2655,15 @@ function Rafaga({ tipo }: { tipo: Especial }) {
             marginLeft: -p.tam / 2,
             marginTop: -p.tam / 2,
             color: p.color,
-            background: tipo === "magia" ? "transparent" : p.color,
-            borderRadius: tipo === "nube" || tipo === "fuego" ? "50%" : tipo === "tierra" ? "35%" : 2,
+            background: tipo === "magia" || tipo === "agua" ? "transparent" : p.color,
+            border: tipo === "agua" ? `1.5px solid ${p.color}` : undefined,
+            borderRadius:
+              tipo === "nube" || tipo === "fuego" || tipo === "agua" || tipo === "aire" ? "50%"
+              : tipo === "hojas" ? "50% 0"
+              : tipo === "tierra" ? "35%" : 2,
             clipPath: tipo === "hielo" ? "polygon(50% 0, 100% 100%, 0 100%)" : undefined,
             boxShadow: tipo === "fuego" ? `0 0 6px ${p.color}` : undefined,
-            filter: tipo === "nube" ? "blur(3px)" : undefined,
+            filter: tipo === "nube" ? "blur(3px)" : tipo === "aire" ? "blur(2px)" : undefined,
             fontSize: p.tam * 2,
             lineHeight: 1,
           }}
@@ -2655,10 +2672,10 @@ function Rafaga({ tipo }: { tipo: Especial }) {
             x: p.x,
             y: p.y,
             opacity: 0,
-            scale: tipo === "nube" ? 1.6 : 0.5,
-            rotate: p.giro + (tipo === "hielo" || tipo === "tierra" ? 180 : 0),
+            scale: tipo === "nube" || tipo === "aire" ? 1.6 : tipo === "agua" ? 1.2 : 0.5,
+            rotate: p.giro + (tipo === "hielo" || tipo === "tierra" ? 180 : tipo === "hojas" ? 220 : 0),
           }}
-          transition={{ duration: tipo === "nube" ? 0.8 : 0.65, delay: p.demora, ease: "easeOut" }}
+          transition={{ duration: tipo === "nube" || tipo === "hojas" || tipo === "agua" ? 0.85 : 0.65, delay: p.demora, ease: "easeOut" }}
         >
           {tipo === "magia" ? "✦" : null}
         </motion.span>
@@ -2678,8 +2695,8 @@ function GameCard(props: {
   const { card } = props;
   const quieto = useReducedMotion();
   const especial = especialDe(card);
-  const antes = useRef({ especial, abierta: card.isFlipped });
-  const [rafaga, setRafaga] = useState<{ tipo: Especial; n: number } | null>(null);
+  const antes = useRef({ especial, abierta: card.isFlipped, par: card.isMatched });
+  const [rafaga, setRafaga] = useState<{ tipo: Efecto; n: number } | null>(null);
 
   useEffect(() => {
     const previo = antes.current;
@@ -2689,8 +2706,13 @@ function GameCard(props: {
       const tipo = (sedesbloqueo ? previo.especial : especial) as Especial;
       setRafaga((r) => ({ tipo, n: (r?.n ?? 0) + 1 }));
     }
-    antes.current = { especial, abierta: card.isFlipped };
-  }, [especial, card.isFlipped, quieto]);
+    // Se formó un par: efecto según el elemento del personaje
+    const efectoPar = efectoDePar(card);
+    if (!quieto && efectoPar && card.isMatched && !previo.par) {
+      setRafaga((r) => ({ tipo: efectoPar, n: (r?.n ?? 0) + 1 }));
+    }
+    antes.current = { especial, abierta: card.isFlipped, par: card.isMatched };
+  }, [especial, card.isFlipped, card.isMatched, quieto]);
 
   useEffect(() => {
     if (!rafaga) return;
@@ -3270,7 +3292,7 @@ export default function Game({
         bonusCount: 0,
         shuffleCount: 1,
         luckyCount: 1,
-        picoCount: 0,
+        picoCount: 1,
         buriedCount: 1,
         unpairedCount: 0,
         congeladaCount: 1,
@@ -3456,7 +3478,12 @@ export default function Game({
     }
 
     // Add pico cards (libera carta enterrada)
-    for (let i = 0; i < config.picoCount; i++) {
+    // Si hay cartas enterradas tiene que haber al menos un pico (si no, no se pueden liberar)
+    const cantidadPicos =
+      difficulty === "hard" && config.buriedCount > 0
+        ? Math.max(1, config.picoCount)
+        : config.picoCount;
+    for (let i = 0; i < cantidadPicos; i++) {
       const picoCard: Card = {
         id: nextId++,
         monsterId: -300 - i,
@@ -3735,12 +3762,14 @@ export default function Game({
 
   // Check for frozen cards every second
   useEffect(() => {
-    if (!gameStarted) return;
 
     const interval = setInterval(() => {
       const now = Date.now();
       setCards((prev) =>
-        prev.map((card) => {
+        // Si ninguna carta se descongela, no cambia nada (evita redibujar cada segundo)
+        !prev.some((c) => c.isFrozen && c.frozenUntil && now >= c.frozenUntil)
+          ? prev
+          : prev.map((card) => {
           if (
             card.isFrozen &&
             card.frozenUntil &&
@@ -3756,14 +3785,18 @@ export default function Game({
           return card;
         }),
       );
-    }, 1000);
+    }, 250); // 4 veces por segundo: se descongela a los 10s justos
 
     return () => clearInterval(interval);
-  }, [gameStarted]);
+  }, []);
 
-  // Set frozenUntil for congelada cards in medium difficulty when game starts
+  // Medio: las cartas congeladas se descongelan a los 10 segundos de aparecer
+  // (antes el reloj arrancaba recién con el primer toque, así que tardaban más)
   useEffect(() => {
-    if (gameStarted && difficulty === "medium") {
+    const faltaReloj = cards.some(
+      (card) => card.backVariant === "congelada" && card.isFrozen && !card.frozenUntil,
+    );
+    if (faltaReloj && difficulty === "medium") {
       const now = Date.now();
       const freezeUntil = now + 10000; // 10 seconds for medium
       
@@ -3779,7 +3812,7 @@ export default function Game({
         }),
       );
     }
-  }, [gameStarted, difficulty]);
+  }, [cards, difficulty]);
 
   const handleCardClick = (cardId: number) => {
     if (!gameStarted) {
@@ -4250,7 +4283,7 @@ export default function Game({
       // Continue with normal flow - don't return here
     }
 
-    // Handle frozen card effect - freeze this specific card for 20 seconds (hard only)
+    // Handle frozen card effect - freeze this specific card for 10 seconds (hard only)
     // In medium, cards are frozen from the start for 10 seconds
     if (
       clickedCard.backVariant === "congelada" &&
@@ -4258,7 +4291,7 @@ export default function Game({
       difficulty === "hard"
     ) {
       const now = Date.now();
-      const freezeUntil = now + 20000; // 20 seconds for hard
+      const freezeUntil = now + 10000; // 10 segundos (antes 20 en difícil)
 
       // Freeze only this specific card - it stays face down and can't be flipped
       setCards((prev) =>

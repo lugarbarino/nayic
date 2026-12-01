@@ -12,6 +12,7 @@ Se publica en `/memoria/`. El tema y el modo elegidos se guardan en el navegador
 - Hay una guía de cartas (`GuiaDeCartas.tsx` + `DetalleDeCarta.tsx`) y un botón para compartir.
 
 ## Estado
+- **Hielo y tierra (dic 2026)**: el hielo se descongela a los 10 s de aparecer en medio (antes el reloj arrancaba con el primer toque) y a los 10 s de tocarlo en difícil (antes 20 s); el reloj revisa 4 veces por segundo. El nivel difícil 5 tenía tierra sin pico: se agregó, y además hay una regla al armar el mazo (si hay tierra, hay al menos un pico; un pico libera todas las enterradas).
 - **Cartas que giran (dic 2026)**: componente `Volteo` en `src/components/Game.tsx`: al destapar o tapar, la carta gira hasta quedar de canto (0,16s), cambia de cara y termina de girar. Lo usan todas las cartas (normales y especiales). Con "reducir movimiento" cambia sin animar.
 - **Efecto al destapar o desbloquear (dic 2026)**: las cartas especiales (hielo, fuego, tierra, magia, nube) sueltan una ráfaga de un instante cuando se dan vuelta o se desbloquean (se descongela, se apaga, se desentierra): esquirlas, chispas que suben, migas que caen, estrellitas o bocanadas. `GameCard` envuelve a `CartaBase` y mira el cambio de estado; `Rafaga` dibuja las partículas. Lucía NO quiere movimientos continuos en las cartas (los probamos y los sacamos). Con "reducir movimiento" no hay ráfaga.
 - **Limpio, sin nada de Figma** (nov 2026). Comparado contra la versión publicada en Figma (juegodememoria.figma.site): inicio igual en 1440px y 390px; carga, tablero y cartas funcionan.
