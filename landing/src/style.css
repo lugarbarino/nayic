@@ -89,9 +89,9 @@ h2 { font-family: 'Capriola', sans-serif; font-weight: 400; letter-spacing: -0.0
   transform: translate(calc(var(--mx) * var(--d) * -1px), calc(var(--my) * var(--d) * -1px));
   transition: transform .6s cubic-bezier(.2, .7, .2, 1);
 }
-.pj-caos    { left: 26.3%; top: 10%; width: min(130px, 8.3%); }
+.pj-caos    { left: 25%; top: 8%; width: min(180px, 11.5%); }
 .pj-memoria { left: 18.5%; top: 69%; width: min(170px, 11.5%); }
-.pj-tetris  { left: 77.2%; top: 14%; width: min(130px, 8.3%); }
+.pj-tetris  { left: 77.5%; top: 14%; width: min(90px, 5.8%); }
 .pj-tateti  { left: 75.9%; top: 61%; width: min(125px, 8.4%); }
 .pj-caos .aparece    { animation-delay: .55s; } .pj-caos .flota    { animation-delay: -2s;  animation-duration: 7s; }
 .pj-memoria .aparece { animation-delay: .7s; }  .pj-memoria .flota { animation-delay: -1s;  animation-duration: 6s; }
