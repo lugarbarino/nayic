@@ -22,6 +22,106 @@ type MarkerMatch = {
 };
 
 const palettes: Palette[] = [
+  // ===== Para colorear libros y escenas (dic 2026) =====
+  // Cada una trae los "papeles" de un dibujo: fondo/cielo, suelo, piel o madera, sombra y acentos.
+  // Todos los colores tienen un marcador real parecido (Copic, Ohuhu o Posca).
+  {
+    name: 'Tonos de Piel',
+    colors: ['#FBE3CF', '#F5CBA7', '#E8B48A', '#D49A6A', '#B97A4E', '#9A5F3C', '#76442A', '#4E2C1C']
+  },
+  {
+    name: 'Colores de Pelo',
+    colors: ['#F6E3A1', '#E7C46A', '#C98B3F', '#B5542D', '#8A5A3B', '#5A3A26', '#2E2421', '#B9B6B1']
+  },
+  {
+    name: 'Mascotas Peludas',
+    colors: ['#FFF3DF', '#F2C48D', '#E08A3C', '#A9744F', '#8C8A87', '#3B3633', '#F4A7A3', '#7FB36A']
+  },
+  {
+    name: 'Merienda en el Parque',
+    colors: ['#BFE3F2', '#7DB9DE', '#9CCB6A', '#5E9A47', '#E2483D', '#FFF6E5', '#E8B86D', '#8A5A3B']
+  },
+  {
+    name: 'Sierras de Córdoba',
+    colors: ['#CFE6F2', '#8FB8D6', '#E9D29A', '#C9A65B', '#9AA36B', '#6E7F4E', '#A88A74', '#6B5A4E']
+  },
+  {
+    name: 'Pueblo Costero',
+    colors: ['#FFFFFF', '#F3EADB', '#9FD4E6', '#3D84C6', '#1F4E8C', '#E07A4F', '#F2C14E', '#7BAE7F']
+  },
+  {
+    name: 'Casita en el Bosque',
+    colors: ['#E8F0D8', '#A6C48A', '#5E8B4E', '#2F5236', '#D14041', '#A0714F', '#6B4A33', '#D9D2C5']
+  },
+  {
+    name: 'Jardín de la Abuela',
+    colors: ['#F7D6E0', '#EC8FB0', '#D6417B', '#B39DDB', '#5964C6', '#A5D6A7', '#4C8C4A', '#D2804F']
+  },
+  {
+    name: 'Granja al Amanecer',
+    colors: ['#FCE1C8', '#F6B38A', '#F7D56B', '#E3B23C', '#B23A2E', '#FFFFFF', '#9CCB6A', '#7A9F47']
+  },
+  {
+    name: 'Huerta',
+    colors: ['#E9453A', '#F0933D', '#F6D04D', '#A7D46F', '#56A155', '#503971', '#8A5A3B', '#5A4032']
+  },
+  {
+    name: 'Día de Lluvia',
+    colors: ['#D5DDE5', '#A3B3C2', '#6F849A', '#3E5266', '#F6C744', '#E2483D', '#7DB36A', '#8E8E8E']
+  },
+  {
+    name: 'Picos Nevados',
+    colors: ['#FFFFFF', '#DCEBF5', '#9EC3DE', '#F4C3C2', '#9AA5AE', '#5D6B77', '#4F7A5A', '#2E4A3A']
+  },
+  {
+    name: 'Atardecer en el Mar',
+    colors: ['#FFE8B0', '#FFC46B', '#EF9465', '#E85D75', '#9B5DA8', '#4B5DA8', '#1F3B73', '#EFD9B4']
+  },
+  {
+    name: 'Fondo del Mar',
+    colors: ['#BDEBF0', '#7EC9C3', '#1E8FA6', '#3C5676', '#F27A6B', '#F7D05A', '#6DAA5A', '#E9D7B0']
+  },
+  {
+    name: 'Hojas en la Plaza',
+    colors: ['#F6D36B', '#E9A23B', '#C9562C', '#8E2F23', '#8C8A3E', '#4C6B3A', '#9FC4DD', '#7A5A44']
+  },
+  {
+    name: 'Verano en la Pileta',
+    colors: ['#D4F3F7', '#7FD6E6', '#59A9BD', '#FFFFFF', '#FF7F6E', '#FFD15C', '#F7B7C9', '#E8B48A']
+  },
+  {
+    name: 'Cabaña en Invierno',
+    colors: ['#F7F1E6', '#E3D5C1', '#AC3E2E', '#8A2E2A', '#F29C38', '#A0714F', '#5A4032', '#A9C6DA']
+  },
+  {
+    name: 'Desayuno Dulce',
+    colors: ['#FFF6E5', '#F7E1B5', '#E8B86D', '#B97A4E', '#6B4A33', '#E95F7A', '#F6A6B6', '#9ED9C0']
+  },
+  {
+    name: 'Cumpleaños',
+    colors: ['#FF6B6B', '#FFB347', '#FFE066', '#7BD389', '#4DABF7', '#B37EDA', '#F783AC', '#FFF6E5']
+  },
+  {
+    name: 'Cuento de Hadas',
+    colors: ['#FFF4E6', '#F9D5E5', '#E8B6D9', '#C3A6E0', '#A6D8D2', '#B5E3B0', '#E8C872', '#9B7BB8']
+  },
+  {
+    name: 'Castillo Medieval',
+    colors: ['#E3DED6', '#B8B2A7', '#857F75', '#55524C', '#D14041', '#2F4F8F', '#D9A93C', '#5E7D4A']
+  },
+  {
+    name: 'Viaje al Espacio',
+    colors: ['#23324A', '#2E3A7A', '#6A4C9C', '#C8B6F0', '#F2A541', '#E0603F', '#FFE27A', '#5ECFC7']
+  },
+  {
+    name: 'Dinosaurios',
+    colors: ['#D9E8B0', '#9BBF5A', '#7A9F47', '#37603C', '#E0A23A', '#E55436', '#8C6A4A', '#B9A48A']
+  },
+  {
+    name: 'Calesita',
+    colors: ['#E2483D', '#F6C744', '#64B9AF', '#F7B7C9', '#FFF6E5', '#3D6FB6', '#A0714F', '#F0933D']
+  },
+  // ===== Paletas originales =====
   {
     name: 'Atardecer en el Desierto',
     colors: ['#4A154B', '#791E94', '#B8255F', '#DB4035', '#FF9933', '#FFC93C', '#FDE74C', '#FFF5C2']
