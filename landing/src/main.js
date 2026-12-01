@@ -43,7 +43,7 @@ apps.innerHTML = games
         style="background: radial-gradient(75% 75% at 50% 40%, ${g.color[0]} 0%, ${g.color[1]} 100%); padding: calc(${g.relleno} * var(--escala))">
         <img src="${g.logo}" alt="" loading="lazy" decoding="async" />
       </span>
-      <img class="asoma" src="${g.personaje}" alt="" loading="lazy" decoding="async"
+      <img class="asoma asoma-${g.id}" src="${g.personaje}" alt="" loading="lazy" decoding="async"
         style="width: calc(${g.ancho}px * var(--escala))" />
     </span>
     <span class="app-texto">

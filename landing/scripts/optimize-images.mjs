@@ -15,6 +15,10 @@ const webp = (src, dest, width, quality = 86) =>
 await sharp('assets-src/og.png').resize({ width: 1200 }).flatten({ background: '#1d171f' }).jpeg({ quality: 84, mozjpeg: true }).toFile(join(out, 'og.jpg'))
 console.log('ok og.jpg')
 
+// Logo de Nayic en 3D (del Figma 'Gato', nodo 2006-243). Se ve hasta ~520px de ancho en compu.
+await webp('assets-src/logo-nayic.png', join(out, 'logo-nayic.webp'), 1100, 88)
+console.log('ok logo-nayic.webp')
+
 // Logos de cada juego (assets-src/logos): se muestran a ~150px de ancho, guardamos 2x
 for (const file of readdirSync('assets-src/logos')) {
   const { name, ext } = parse(file)
