@@ -12,6 +12,7 @@ Se publica en `/memoria/`. El tema y el modo elegidos se guardan en el navegador
 - Hay una guía de cartas (`GuiaDeCartas.tsx` + `DetalleDeCarta.tsx`) y un botón para compartir.
 
 ## Estado
+- **Cartas que giran (dic 2026)**: componente `Volteo` en `src/components/Game.tsx`: al destapar o tapar, la carta gira hasta quedar de canto (0,16s), cambia de cara y termina de girar. Lo usan todas las cartas (normales y especiales). Con "reducir movimiento" cambia sin animar.
 - **Limpio, sin nada de Figma** (nov 2026). Comparado contra la versión publicada en Figma (juegodememoria.figma.site): inicio igual en 1440px y 390px; carga, tablero y cartas funcionan.
 - **No faltaba ninguna imagen**: la pantalla de carga tenía anotadas versiones viejas de 40 cartas. Ahora usa exactamente las mismas cartas que el juego (la fuente de verdad son los mazos de `Configuracion.tsx`, que coinciden con `Game.tsx`). Antes la pantalla de carga se veía incompleta.
 - Se sacaron 7 imports que no se usaban.

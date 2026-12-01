@@ -1,5 +1,5 @@
-import { useState, useEffect, useLayoutEffect, useRef } from "react";
-import { motion } from "motion/react";
+import { useState, useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
+import { motion, useReducedMotion } from "motion/react";
 import { Settings } from "lucide-react";
 import LoadingScreen from "./LoadingScreen";
 import GameOverModal from "./GameOverModal";
@@ -2540,6 +2540,45 @@ function MonsterCard({
   return <>{characters[monsterId]}</>;
 }
 
+// Animación de dar vuelta la carta: gira hasta quedar de canto, cambia de cara y termina de girar.
+// Sirve para destapar y para volver a tapar. Con "reducir movimiento" cambia sin animar.
+function Volteo({
+  mostrarFrente,
+  frente,
+  dorso,
+}: {
+  mostrarFrente: boolean;
+  frente: ReactNode;
+  dorso: ReactNode;
+}) {
+  const quieto = useReducedMotion();
+  const [cara, setCara] = useState(mostrarFrente);
+  const [girando, setGirando] = useState(false);
+  const destino = useRef(mostrarFrente);
+  destino.current = mostrarFrente;
+
+  useEffect(() => {
+    if (mostrarFrente === cara) return;
+    if (quieto) setCara(mostrarFrente);
+    else setGirando(true);
+  }, [mostrarFrente, cara, quieto]);
+
+  return (
+    <motion.div
+      style={{ transformPerspective: 700 }}
+      animate={{ rotateY: girando ? 90 : 0, scale: girando ? 1.06 : 1 }}
+      transition={{ duration: 0.16, ease: girando ? "easeIn" : "easeOut" }}
+      onAnimationComplete={() => {
+        if (!girando) return;
+        setCara(destino.current);
+        setGirando(false);
+      }}
+    >
+      {cara ? frente : dorso}
+    </motion.div>
+  );
+}
+
 function GameCard({
   card,
   onClick,
@@ -2566,11 +2605,7 @@ function GameCard({
           damping: 20,
         }}
       >
-        {showFront ? (
-          <BonusCard />
-        ) : (
-          <BackOfCard difficulty={difficulty} />
-        )}
+        <Volteo mostrarFrente={showFront} frente={<BonusCard />} dorso={<BackOfCard difficulty={difficulty} />} />
       </motion.button>
     );
   }
@@ -2588,11 +2623,7 @@ function GameCard({
           damping: 20,
         }}
       >
-        {showFront ? (
-          <ShuffleCard />
-        ) : (
-          <BackOfCard difficulty={difficulty} />
-        )}
+        <Volteo mostrarFrente={showFront} frente={<ShuffleCard />} dorso={<BackOfCard difficulty={difficulty} />} />
       </motion.button>
     );
   }
@@ -2610,11 +2641,7 @@ function GameCard({
           damping: 20,
         }}
       >
-        {showFront ? (
-          <LuckyCard />
-        ) : (
-          <BackOfCard difficulty={difficulty} />
-        )}
+        <Volteo mostrarFrente={showFront} frente={<LuckyCard />} dorso={<BackOfCard difficulty={difficulty} />} />
       </motion.button>
     );
   }
@@ -2632,11 +2659,7 @@ function GameCard({
           damping: 20,
         }}
       >
-        {showFront ? (
-          <BombCard difficulty={difficulty} />
-        ) : (
-          <BackOfCard difficulty={difficulty} />
-        )}
+        <Volteo mostrarFrente={showFront} frente={<BombCard difficulty={difficulty} />} dorso={<BackOfCard difficulty={difficulty} />} />
       </motion.button>
     );
   }
@@ -2654,11 +2677,7 @@ function GameCard({
           damping: 20,
         }}
       >
-        {showFront ? (
-          <PicoCard />
-        ) : (
-          <BackOfCard difficulty={difficulty} />
-        )}
+        <Volteo mostrarFrente={showFront} frente={<PicoCard />} dorso={<BackOfCard difficulty={difficulty} />} />
       </motion.button>
     );
   }
@@ -2736,18 +2755,14 @@ function GameCard({
         ease: "easeInOut",
       }}
     >
-      {showFront ? (
-        <MonsterCard
+      <Volteo mostrarFrente={showFront} frente={<MonsterCard
           monsterId={card.monsterId}
           theme={theme || "monstruos"}
-        />
-      ) : (
-        <BackOfCard
+        />} dorso={<BackOfCard
           difficulty={difficulty}
           backVariant={card.backVariant}
           isOnFire={card.isOnFire}
-        />
-      )}
+        />} />
     </motion.button>
   );
 }
