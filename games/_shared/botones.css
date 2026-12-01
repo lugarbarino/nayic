@@ -1,13 +1,14 @@
 /* Botones: el texto siempre en una línea.
    Los textos de botones exportados de Figma tienen un ancho fijo (por ejemplo w-[181px])
    pensado para la letra SF Pro. Con la letra que usamos (Inter) algunos no entraban y se
-   partían en dos líneas ("Jugar de / nuevo"). Si el texto no entra, la caja se agranda. */
-button,
+   partían en dos líneas ("Jugar de / nuevo"). Si el texto no entra, su caja se agranda.
+   OJO: solo los TEXTOS (p y span sin imágenes), nunca el botón entero: botones con imágenes
+   grandes adentro (las casillas de Tateti) se estiraban al ancho real de la imagen. */
 button p,
-button span,
+button span:not(:has(img)),
 [role="button"] p,
 [class*="cursor-pointer"] > p,
-[class*="cursor-pointer"] > span {
+[class*="cursor-pointer"] > span:not(:has(img)) {
   white-space: nowrap;
   min-width: max-content;
 }

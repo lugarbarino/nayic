@@ -14,6 +14,7 @@ import img41 from "../../assets/carga/murcielago.webp";
 import imgAzulMedio6 from "../../assets/inicio/azul-medio-6.webp";
 import imgLilaMedio1 from "../../assets/inicio/lila-medio-1.webp";
 import Frame139 from "./Escenario";
+import { instruccionSubir } from "./instruccion";
 
 function Frame8() {
   return (
@@ -56,6 +57,16 @@ function Group8() {
   );
 }
 
+// "Hecho con ❤ por Nayic" (texto + corazón + logo), sin posición: lo usa también el inicio horizontal
+export function FirmaNayic() {
+  return (
+    <>
+      <Frame8 />
+      <Group8 />
+    </>
+  );
+}
+
 function Frame7() {
   return (
     <a 
@@ -76,7 +87,7 @@ function Frame6() {
       <div className="flex flex-col font-['Capriola:Regular',sans-serif] h-[60px] justify-center leading-[0] not-italic relative shrink-0 text-[#4e3767] text-[32px] w-[298px]">
         <p className="css-4hzbpn leading-[36.4px]">Empezá tu aventura</p>
       </div>
-      <p className="css-4hzbpn font-['SF_Pro:Medium_Italic',sans-serif] font-[508] italic leading-[23.399px] relative shrink-0 text-[#3c3c3e] text-[17.697px] w-[234px]" style={{ fontVariationSettings: "'YAXS' 436" }}>{`Usá la barra espaciadora o hacé click para subir. `}</p>
+      <p className="css-4hzbpn font-['SF_Pro:Medium_Italic',sans-serif] font-[508] italic leading-[23.399px] relative shrink-0 text-[#3c3c3e] text-[17.697px] w-[234px]" style={{ fontVariationSettings: "'YAXS' 436" }}>{instruccionSubir()}</p>
       <p className="css-4hzbpn font-['SF_Pro:Medium_Italic',sans-serif] font-[508] italic leading-[0] relative shrink-0 text-[#3c3c3e] text-[17.697px] w-[234px]" style={{ fontVariationSettings: "'YAXS' 436" }}>
         <span className="font-['SF_Pro:Bold_Italic',sans-serif] font-bold leading-[23.399px]" style={{ fontVariationSettings: "'YAXS' 430" }}>{`¡Cuidado! `}</span>
         <span className="leading-[23.399px]">Si parás, te caés.</span>
@@ -321,12 +332,13 @@ function Frame11() {
   );
 }
 
-export default function Start({ onStartClick }: { onStartClick?: () => void }) {
+// soloFondo: dibuja solo la cueva (sin cartel ni gato); lo usa el inicio para celular girado
+export default function Start({ onStartClick, soloFondo = false }: { onStartClick?: () => void; soloFondo?: boolean }) {
   return (
     <div className="relative size-full overflow-hidden" data-name="start" style={{ backgroundImage: "linear-gradient(134.984deg, rgb(75, 43, 107) 10.974%, rgb(120, 56, 80) 53.272%, rgb(41, 64, 139) 93.198%)" }}>
-      <Frame7 />
-      <Group7 onClick={onStartClick} />
-      <Group2 />
+      {!soloFondo && <Frame7 />}
+      {!soloFondo && <Group7 onClick={onStartClick} />}
+      {!soloFondo && <Group2 />}
       <div className="absolute h-[166px] left-[calc(50%+183px)] top-[calc(50%-335px)] translate-x-[-50%] translate-y-[-50%] w-[35px]" data-name="rojo top_1">
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           <img alt="" className="absolute h-[170.24%] left-[-55.74%] max-w-none top-0 w-[806.56%]" src={imgRojoTop1} />
@@ -342,11 +354,13 @@ export default function Start({ onStartClick }: { onStartClick?: () => void }) {
           <img alt="" className="absolute h-[213.42%] left-[-0.1%] max-w-none top-[-113.42%] w-[100.2%]" src={imgAzulAbajo2} />
         </div>
       </div>
+      {!soloFondo && (
       <div className="absolute h-[150px] left-[calc(50%+179px)] top-[calc(50%-14px)] translate-x-[-50%] translate-y-[-50%] w-[149px]" data-name="15 1">
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           <img alt="" className="absolute h-[145%] left-[-22.69%] max-w-none top-[-23.33%] w-[146.22%]" src={img151} />
         </div>
       </div>
+      )}
       <div className="absolute h-[239px] left-[calc(50%-465px)] top-[calc(50%+241.5px)] translate-x-[-50%] translate-y-[-50%] w-[521px]" data-name="rojo abajo_2">
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           <img alt="" className="absolute h-[218.14%] left-0 max-w-none top-[-117.92%] w-full" src={imgRojoAbajo2} />

@@ -12,6 +12,7 @@ import imgRojoAbajo2 from "../../assets/inicio/roja-abajo-2.webp";
 import imgLilaTop2 from "../../assets/inicio/lila-arriba-2.webp";
 import imgAzulMedio5 from "../../assets/inicio/azul-medio-6.webp";
 import img151 from "../../assets/carga/cristal-chico.webp";
+import { instruccionSubir } from "./instruccion";
 import img41 from "../../assets/carga/murcielago.webp";
 
 function Fondo() {
@@ -168,7 +169,7 @@ function Frame6() {
       <div className="flex flex-col font-['Capriola:Regular',sans-serif] h-[60px] justify-center leading-[0] not-italic relative shrink-0 text-[#4e3767] text-[32px] w-[298px]">
         <p className="css-4hzbpn leading-[36.4px]">Empezá tu aventura</p>
       </div>
-      <p className="css-4hzbpn font-['SF_Pro:Medium_Italic',sans-serif] font-[508] italic leading-[23.399px] relative shrink-0 text-[#3c3c3e] text-[17.697px] w-[234px]" style={{ fontVariationSettings: "'YAXS' 436" }}>{`Usá la barra espaciadora o hacé click para subir. `}</p>
+      <p className="css-4hzbpn font-['SF_Pro:Medium_Italic',sans-serif] font-[508] italic leading-[23.399px] relative shrink-0 text-[#3c3c3e] text-[17.697px] w-[234px]" style={{ fontVariationSettings: "'YAXS' 436" }}>{instruccionSubir()}</p>
       <p className="css-4hzbpn font-['SF_Pro:Medium_Italic',sans-serif] font-[508] italic leading-[0] relative shrink-0 text-[#3c3c3e] text-[17.697px] w-[234px]" style={{ fontVariationSettings: "'YAXS' 436" }}>
         <span className="font-['SF_Pro:Bold_Italic',sans-serif] font-bold leading-[23.399px]" style={{ fontVariationSettings: "'YAXS' 430" }}>{`¡Cuidado! `}</span>
         <span className="leading-[23.399px]">Si parás, te caés.</span>

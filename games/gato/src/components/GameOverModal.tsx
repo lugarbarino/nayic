@@ -1,4 +1,20 @@
+import { useEffect, useState } from "react";
 import imgGato2 from "../assets/interfaz/ups.webp";
+
+// Alto y ancho que ocupa el cartel entero (con el gato que asoma arriba).
+// En pantallas más chicas (celular girado) se achica para que entre todo: logo, puntos y botón.
+const ALTO_CARTEL = 500;
+const ANCHO_CARTEL = 400;
+function useEscalaCartel() {
+  const medir = () => Math.min(1, (window.innerHeight - 16) / ALTO_CARTEL, (window.innerWidth - 16) / ANCHO_CARTEL);
+  const [escala, setEscala] = useState(medir);
+  useEffect(() => {
+    const alCambiar = () => setEscala(medir());
+    window.addEventListener("resize", alCambiar);
+    return () => window.removeEventListener("resize", alCambiar);
+  }, []);
+  return escala;
+}
 
 interface GameOverModalProps {
   score: number;
@@ -101,8 +117,12 @@ function Frame2({ score, highScore, onRestart }: GameOverModalProps) {
 }
 
 function Frame3({ score, highScore, onRestart }: GameOverModalProps) {
+  const escala = useEscalaCartel();
   return (
-    <div className="absolute content-stretch flex flex-col h-[388.225px] md:h-[388.225px] h-[300px] items-center left-1/2 top-1/2 translate-x-[-50%] translate-y-[-50%] w-[368px] md:w-[368px] w-[280px] scale-[0.8] md:scale-100">
+    <div
+      className="absolute content-stretch flex flex-col h-[388.225px] items-center left-1/2 top-1/2 translate-x-[-50%] translate-y-[-50%] w-[368px]"
+      style={{ scale: escala }}
+    >
       <Frame2 score={score} highScore={highScore} onRestart={onRestart} />
     </div>
   );
@@ -140,7 +160,57 @@ function Group3({ score, highScore, onRestart }: GameOverModalProps) {
   );
 }
 
+// Celular girado (pantalla baja y apaisada): en vez de achicar el cartel vertical, se arma
+// horizontal: el "¡UPS!" a la izquierda y los puntos y el botón a la derecha.
+function useHorizontal() {
+  const medir = () => window.innerHeight < 500 && window.innerWidth > window.innerHeight;
+  const [horizontal, setHorizontal] = useState(medir);
+  useEffect(() => {
+    const alCambiar = () => setHorizontal(medir());
+    window.addEventListener("resize", alCambiar);
+    return () => window.removeEventListener("resize", alCambiar);
+  }, []);
+  return horizontal;
+}
+
+function CartelHorizontal({ score, highScore, onRestart }: GameOverModalProps) {
+  return (
+    <div className="absolute inset-0 flex items-center justify-center px-[4vw]">
+      <div className="flex items-center gap-[3vw] bg-white rounded-[28px] shadow-[0px_1px_19px_4px_rgba(0,0,0,0.15)] px-[3vw] py-[4dvh] max-w-[680px]">
+        <div className="relative shrink-0 w-[min(36vw,72dvh)] aspect-[365/199]" aria-hidden="true">
+          <div className="absolute inset-0 overflow-hidden">
+            <img alt="" className="absolute h-[247.77%] left-[-17.37%] max-w-none top-[-69.29%] w-[135.45%]" src={imgGato2} />
+          </div>
+        </div>
+        <div className="flex flex-col items-center text-center gap-[1.5dvh] min-w-[190px]">
+          <p className="font-['Capriola',sans-serif] text-[#4e3767] text-[clamp(22px,8dvh,32px)] leading-[1.1]">¿Otra vez?</p>
+          <p className="font-['SF_Pro:Medium',sans-serif] font-[510] text-[#23252d] text-[clamp(11px,3.6dvh,13.5px)]">PUNTOS DE LA PARTIDA:</p>
+          <p className="font-['SF_Pro:Heavy',sans-serif] font-[860] text-[#23252d] text-[clamp(36px,15dvh,60px)] leading-none">{score}</p>
+          <p className="font-['SF_Pro:Medium',sans-serif] font-[510] text-[#343434] text-[clamp(11px,3.6dvh,13.5px)]">
+            TU RECORD: <span className="text-[clamp(16px,6dvh,22px)] align-middle">{highScore}</span>
+          </p>
+          <button
+            onClick={onRestart}
+            className="relative w-full mt-[1dvh] h-[clamp(44px,14dvh,64px)] rounded-[22px] bg-[#8e3274] text-[#ededed] font-['SF_Pro:Medium',sans-serif] font-[510] text-[clamp(17px,5.5dvh,22px)] cursor-pointer hover:brightness-110 transition-all active:scale-95"
+          >
+            Volver a jugar
+            <span className="absolute inset-0 pointer-events-none rounded-[inherit] shadow-[inset_0px_-10px_4px_0px_rgba(0,0,0,0.25)]" />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function GameOverModal({ score, highScore, onRestart }: GameOverModalProps) {
+  const horizontal = useHorizontal();
+  if (horizontal) {
+    return (
+      <div className="relative size-full">
+        <CartelHorizontal score={score} highScore={highScore} onRestart={onRestart} />
+      </div>
+    );
+  }
   return (
     <div className="relative size-full">
       <Group3 score={score} highScore={highScore} onRestart={onRestart} />

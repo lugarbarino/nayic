@@ -1,5 +1,6 @@
 import StartDesktop from "./inicio/InicioEscritorio";
 import StartMobile from "./inicio/InicioCelular";
+import InicioHorizontal from "./inicio/InicioHorizontal";
 import { useState, useEffect } from "react";
 
 interface StartScreenProps {
@@ -17,11 +18,14 @@ const ALTO_DISENO_CELU = 620;
 export default function StartScreen({ onStart }: StartScreenProps) {
   const [isMobile, setIsMobile] = useState(false);
   const [escala, setEscala] = useState(1);
+  // Celular girado (pantalla baja y apaisada): cartel horizontal propio (InicioHorizontal)
+  const [horizontal, setHorizontal] = useState(false);
 
   useEffect(() => {
     const medir = () => {
       // Diseño de celular solo en vertical; un celular girado usa el de escritorio achicado
       setIsMobile(window.innerWidth < 768 && window.innerHeight > window.innerWidth);
+      setHorizontal(window.innerHeight < 500 && window.innerWidth > window.innerHeight);
       setEscala(Math.min(1, window.innerHeight / (window.innerHeight < 500 ? ALTO_DISENO_CELU : ALTO_DISENO)));
     };
 
@@ -49,8 +53,9 @@ export default function StartScreen({ onStart }: StartScreenProps) {
             : { width: '100%', height: '100%' }
         }
       >
-        <StartDesktop onStartClick={onStart} />
+        <StartDesktop onStartClick={onStart} soloFondo={horizontal} />
       </div>
+      {horizontal && <InicioHorizontal onStartClick={onStart} />}
     </div>
   );
 }

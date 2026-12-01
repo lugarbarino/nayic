@@ -294,9 +294,9 @@ export default function InfiniteRunner({ onExit }: InfiniteRunnerProps) {
 
   // Función para calcular el tamaño del jugador según el tamaño de pantalla
   // En pantallas bajas (celular girado) el gato se veía muy chiquito (la imagen tiene mucho aire
-  // alrededor): ahí la caja del gato mide ~40% del alto visible, así el gato dibujado ocupa ~20%.
+  // alrededor): ahí la caja del gato mide ~32% del alto visible (el gato dibujado ~16%).
   const getPlayerSize = () => {
-    if (esPantallaBaja()) return window.innerHeight * 0.4;
+    if (esPantallaBaja()) return window.innerHeight * 0.32; // 20% más chico que antes (era 0.4), pedido de Lucía
     const screenWidth = window.innerWidth;
     if (screenWidth < 768) { // Mobile
       return 135 * escalaPantalla(); // 10% menos que 150 (150 * 0.9 = 135)
@@ -1706,7 +1706,7 @@ export default function InfiniteRunner({ onExit }: InfiniteRunnerProps) {
       {gameStarted && !gameOver && score < 100 && (
         <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-40">
           <p className="text-white text-sm md:text-base bg-black/50 backdrop-blur-sm px-4 py-2 rounded-full">
-            Hace CLICK para subir
+            {window.matchMedia("(pointer: coarse)").matches ? "Tocá para subir" : "Hacé CLICK para subir"}
           </p>
         </div>
       )}
