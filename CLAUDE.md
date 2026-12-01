@@ -72,7 +72,7 @@ Sitio de mini juegos en **nayic.com.ar**: una landing y 6 juegos, todos en este 
 - **Pantalla completa al jugar**: `games/_shared/pantalla-completa.ts` → `pantallaCompletaAlJugar()` se llama en el botón de empezar de cada juego (Gato con `{ horizontal: true }`, que además traba la orientación). Solo en pantallas táctiles; en iPhone/Safari no es posible (se usa la app web).
 
 ## Juegos y Figma Make (cosas raras)
-- Los imports `figma:asset/<hash>.png` se resuelven con el plugin `games/_shared/figma-assets.js` (ya agregado a `vite.config.ts` de gato, memoria, tateti y tetris; viborita los tiene como alias).
+- Los imports `figma:asset/<hash>.png` ya solo quedan en La Viborita (los resuelve con alias en su `vite.config.ts`, apuntando a `src/assets-webp/`). El plugin `games/_shared/figma-assets.js` se borró (dic 2026): ningún juego limpio lo usa.
 - **Imágenes faltantes**: el export de Figma Make no trajo 4 imágenes de Gato (pantalla de precarga) y 38 de Juego de memoria (pantalla de carga con hexágonos). El plugin las reemplaza por un píxel transparente y avisa en el build. Para recuperarlas hay que re-exportar esos juegos desde Figma Make (*Download code*) o conseguir las imágenes. Hasta entonces la pantalla de carga de memoria se ve incompleta.
 - Memoria y Viborita traían `outDir: 'build'`; el script fuerza `--outDir dist`.
 - No subir `node_modules`, `dist` ni `build` (están en `.gitignore`).

@@ -240,7 +240,8 @@ export default function Home({ onStartGame, completedLevels, scores, onOpenSetti
   }, [currentDifficulty]);
   
   const handleShare = () => {
-    const shareUrl = 'https://juegodememoria.figma.site';
+    // Link del juego en el sitio donde se está jugando (vercel.app hoy, nayic.com.ar cuando se conecte el dominio)
+    const shareUrl = `${window.location.origin}/memoria/`;
     
     if (navigator.share) {
       navigator.share({
