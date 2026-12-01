@@ -1,11 +1,11 @@
 import { useState, useEffect, useRef } from 'react';
 import { PantallaModo, BotonOtra, type Modo } from './PantallaModo';
-import imgNumber1 from "../assets/numeros/1.webp";
-import imgNumber2 from "../assets/numeros/2.webp";
-import imgNumber3 from "../assets/numeros/3.webp";
-import imgNumber4 from "../assets/numeros/4.webp";
-import imgNumber5 from "../assets/numeros/5.webp";
-import imgNumber6 from "../assets/numeros/6.webp";
+import cara1 from "../assets/dado/cara-1.webp";
+import cara2 from "../assets/dado/cara-2.webp";
+import cara3 from "../assets/dado/cara-3.webp";
+import cara4 from "../assets/dado/cara-4.webp";
+import cara5 from "../assets/dado/cara-5.webp";
+import cara6 from "../assets/dado/cara-6.webp";
 
 type CardType = {
   id: number;
@@ -180,21 +180,42 @@ const allChallenges: Challenge[] = [
   }
 ];
 
-const IMAGENES = [imgNumber1, imgNumber2, imgNumber3, imgNumber4, imgNumber5, imgNumber6];
+const IMAGENES = [cara1, cara2, cara3, cara4, cara5, cara6];
 const azar = (n: number) => Math.floor(Math.random() * n);
 const menosMovimiento = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// Tirada: el número salta y se bambolea mientras pasan números al azar (sin repetir),
-// y al final "cae" con un rebote; la sombra de abajo acompaña el salto.
-// Con "reducir movimiento": el número y la consigna solo se funden.
+// Dónde está cada cara en el cubo, igual que al doblar el imprimible de Figma:
+// el 2 al medio, el 3 arriba, el 4 abajo, el 1 a la izquierda, el 6 a la derecha
+// y el 5 atrás (opuestas suman 7: 1-6, 2-5, 3-4)
+const CARAS: Record<number, string> = {
+  2: 'rotateY(0deg)',
+  5: 'rotateY(180deg)',
+  1: 'rotateY(-90deg)',
+  6: 'rotateY(90deg)',
+  3: 'rotateX(90deg)',
+  4: 'rotateX(-90deg)',
+};
+// Cuánto girar el cubo para que cada cara quede de frente
+const GIRO: Record<number, { x: number; y: number }> = {
+  2: { x: 0, y: 0 }, 5: { x: 0, y: 180 }, 1: { x: 0, y: 90 }, 6: { x: 0, y: -90 }, 3: { x: -90, y: 0 }, 4: { x: 90, y: 0 },
+};
+// El 1 (flor) y el 5 (mano) llevan el número chiquito abajo a la izquierda, como en el imprimible
+const NUMERO_CHICO: Record<number, string> = { 1: '#ffffff', 5: '#000000' };
+const DURACION = 1200; // igual que la transición de .dado-cubo en styles.css
+
+// Tirada: el dado 3D da vueltas en el aire, salta y cae con un rebote mostrando
+// la cara que salió; la consigna cambia cuando termina de caer.
+// Con "reducir movimiento": el dado aparece ya girado y todo solo se funde.
 export function DiceGame({ onSelectMode, onVolver }: DiceGameProps) {
   const [diceValue, setDiceValue] = useState(() => azar(6) + 1);
+  const [giro, setGiro] = useState(() => GIRO[diceValue]);
   const [fase, setFase] = useState<'quieta' | 'tirando' | 'cae'>('quieta');
   const [tirada, setTirada] = useState(0);
+  const [saltos, setSaltos] = useState(0);
   const [currentChallenge, setCurrentChallenge] = useState<Challenge>(() => allChallenges[azar(allChallenges.length)]);
   const ocupado = useRef(false);
 
-  // Las 6 imágenes listas desde el principio: al tirar no hay parpadeos
+  // Las 6 caras listas desde el principio
   useEffect(() => {
     IMAGENES.forEach((src) => { const i = new Image(); i.src = src; i.decode().catch(() => {}); });
   }, []);
@@ -203,24 +224,24 @@ export function DiceGame({ onSelectMode, onVolver }: DiceGameProps) {
     if (ocupado.current) return;
     ocupado.current = true;
     const suave = menosMovimiento();
+
+    // Puede salir el mismo número (como un dado de verdad), pero siempre da vueltas
+    const n = azar(6) + 1;
+    const vueltas = (actual: number, base: number, extra: number) =>
+      base + 360 * (Math.ceil((actual - base) / 360) + extra);
+    setGiro((g) => suave ? GIRO[n] : { x: vueltas(g.x, GIRO[n].x, 1 + azar(2)), y: vueltas(g.y, GIRO[n].y, 1 + azar(2)) });
+    setSaltos((s) => s + 1);
     setFase('tirando');
 
-    let ultimo = diceValue;
-    const otro = () => { let n = ultimo; while (n === ultimo) n = azar(6) + 1; ultimo = n; return n; };
-    const intervalo = suave ? null : setInterval(() => setDiceValue(otro()), 90);
-
     setTimeout(() => {
-      if (intervalo) clearInterval(intervalo);
-      setDiceValue(otro());
+      setDiceValue(n);
       setCurrentChallenge(allChallenges[azar(allChallenges.length)]);
       setTirada((t) => t + 1);
       setFase('cae');
-      setTimeout(() => { ocupado.current = false; }, 350);
-    }, suave ? 220 : 650);
+      ocupado.current = false;
+    }, suave ? 220 : DURACION - 150);
   };
 
-  const claseNumero = fase === 'tirando' ? 'dado-gira' : fase === 'cae' ? 'dado-cae' : '';
-  const claseSombra = fase === 'tirando' ? 'sombra-gira' : fase === 'cae' ? 'sombra-cae' : '';
   const claseTexto = fase === 'tirando' ? 'texto-sale' : fase === 'cae' ? 'texto-entra' : '';
 
   return (
@@ -229,15 +250,33 @@ export function DiceGame({ onSelectMode, onVolver }: DiceGameProps) {
       onSelectMode={onSelectMode}
       onVolver={onVolver}
       onOtra={rollDice}
-      ayudaCelu="Deslizá o tocá el número para tirar otra vez"
-      ayudaCompu="Hacé click en el número o apretá la barra espaciadora para tirar otra vez"
+      ayudaCelu="Deslizá o tocá el dado para tirar otra vez"
+      ayudaCompu="Hacé click en el dado o apretá la barra espaciadora para tirar otra vez"
     >
       {/* Medidas fijas (número y columna de texto) para que nada se corra al tirar */}
       <div className="resultado flex flex-col md:flex-row items-center justify-center gap-3.5 md:gap-16">
         <p className="md:hidden m-0 font-['Capriola',sans-serif] text-[32px] text-[#703811]">Tu número es:</p>
-        <button onClick={rollDice} aria-label="Tirar otra vez" className="relative w-[min(240px,62vw)] h-[min(300px,40dvh)] md:w-[340px] md:h-[440px] shrink-0 flex items-center justify-center transition-transform hover:scale-[1.03]">
-          <span aria-hidden="true" className={`dado-sombra absolute left-1/2 bottom-[2%] w-[56%] h-[7%] -translate-x-1/2 rounded-[50%] ${claseSombra}`} />
-          <img key={fase === 'cae' ? `cae-${tirada}` : 'n'} alt={`Número ${diceValue}`} className={`relative max-h-full max-w-full object-contain pointer-events-none ${claseNumero}`} src={IMAGENES[diceValue - 1]} />
+        <button onClick={rollDice} aria-label={`Salió el ${diceValue}. Tirar otra vez`} className="dado-escena relative w-[min(240px,62vw)] h-[min(300px,40dvh)] md:w-[340px] md:h-[440px] shrink-0 flex items-center justify-center">
+          <span aria-hidden="true" key={`s${saltos}`} className={`dado-sombra absolute left-1/2 bottom-[8%] w-[62%] h-[8%] -translate-x-1/2 rounded-[50%] ${saltos ? 'sombra-salta' : ''}`} />
+          <div aria-hidden="true" className="dado-3d">
+            {/* Sin key: si se volviera a crear, el cubo no giraría. Se alternan 2 clases iguales para reiniciar el salto */}
+            <div className={`dado-salto ${saltos ? (saltos % 2 ? 'dado-salta' : 'dado-salta-b') : ''}`}>
+              <div className="dado-inclinado">
+                <div className="dado-cubo" style={{ transform: `rotateX(${giro.x}deg) rotateY(${giro.y}deg)` }}>
+                  {/* Cubo dorado de adentro, con esquinas rectas: tapa los huecos de las esquinas redondeadas */}
+                  {[1, 2, 3, 4, 5, 6].map((c) => (
+                    <div key={`n${c}`} className="dado-nucleo" style={{ transform: `${CARAS[c]} translateZ(calc(var(--lado) / 2 - 1.5px))` }} />
+                  ))}
+                  {[1, 2, 3, 4, 5, 6].map((c) => (
+                    <div key={c} className="dado-cara" style={{ transform: `${CARAS[c]} translateZ(calc(var(--lado) / 2))` }}>
+                      <img src={IMAGENES[c - 1]} alt="" draggable={false} />
+                      {NUMERO_CHICO[c] && <span className="dado-numero" style={{ color: NUMERO_CHICO[c] }}>{c}</span>}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
         </button>
         <div className="flex flex-col items-center md:items-start gap-3 w-[min(340px,88vw)] md:w-[440px] text-center md:text-left">
           <p className="hidden md:block m-0 font-['Capriola',sans-serif] text-[40px] text-[#703811]">Tu número es:</p>

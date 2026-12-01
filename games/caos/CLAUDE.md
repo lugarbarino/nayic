@@ -22,9 +22,16 @@ Sale del canvas de Claude "CAOS" (versión D de celu, de Lucía, + la versión d
 - **Animaciones al sacar otro** (CSS en `styles.css`; con "reducir movimiento" solo se funden, sin moverse):
   - Retos: la carta sale a la izquierda girando y la nueva entra desde la derecha con un rebote chico. La carta siguiente se precarga antes, así nunca aparece a medias.
   - Paletas: siempre hay 8 franjas. Los colores pasan al nuevo en ola, con un brillo suave; si la paleta tiene 4 colores, las otras 4 se achican hasta desaparecer.
-  - Dado: el número salta y se bambolea mientras pasan números al azar, con una sombra abajo, y al final cae con un rebote. Las 6 imágenes se precargan.
+  - Dado: ver "Dado 3D" abajo.
   - En Retos y Dado la carta/número y la columna de texto tienen medidas fijas, para que nada se corra al cambiar.
 - La frase de las tarjetas usa la clase `texto-libre` (en `games/_shared/botones.css`) para poder bajar de renglón.
+
+## Dado 3D (dic 2026)
+- Sale del imprimible de Lucía en Figma ("Imprimibles", nodo 613-46). Caras: 1 flor (rojo), 2 corazones (blanco), 3 en graffiti (violeta), 4 pompones (celeste), 5 mano (blanco), 6 globo (naranja). Opuestas suman 7, como un dado de verdad.
+- Armado igual que el plano del imprimible: el 2 al medio, el 3 arriba, el 4 abajo, el 1 a la izquierda, el 6 a la derecha y el 5 atrás. El 1 (blanco) y el 5 (negro) llevan el número chiquito abajo a la izquierda, en Capriola (`.dado-numero`).
+- Imágenes: `assets-src/dado/cara-1.png` … `cara-6.png` (600x600, armadas con las imágenes del Figma sobre el color de cada cara) → `src/assets/dado/`.
+- Es un cubo en CSS 3D (`.dado-*` en `styles.css`), apenas inclinado para que se vean 3 caras. Al tirar da 1 o 2 vueltas por eje, salta y cae con rebote (1,2 s); quieto no se mueve. La consigna cambia al caer.
+- Reemplazó a las imágenes de números (`numeros/`), que se borraron.
 
 ## Marcadores parecidos (Paletas)
 - Al tocar un color se muestran 3 sugerencias, una por marca: **Copic** (357 colores), **Ohuhu** (468) y **Posca** (50; sin metalizados ni glitter, que en pantalla no se parecen a la tinta).
@@ -36,7 +43,7 @@ Sale del canvas de Claude "CAOS" (versión D de celu, de Lucía, + la versión d
 ```
 assets-src/          originales PNG (NO se publican)
   retos/             32 cartas de retos (nombre = texto de la carta)
-  numeros/           1.png … 6.png
+  dado/              cara-1.png … cara-6.png (caras del dado 3D)
   inicio/            paletas.png y dado.png (imágenes de las tarjetas del inicio)
   marcadores/        catálogos de colores de Copic, Ohuhu y Posca (de ahí sale src/marcadores.ts)
   logo-caos.png
