@@ -19,6 +19,7 @@ import Bat from './Bat';
 import Bubble from './Bubble';
 import LoadingScreen from './LoadingScreen';
 import { escalaPantalla, esPantallaBaja } from '../escala';
+import { esTactil } from "./inicio/instruccion";
 import { chocaConGato } from '../colision';
 
 interface ObstacleType {
@@ -1706,7 +1707,7 @@ export default function InfiniteRunner({ onExit }: InfiniteRunnerProps) {
       {gameStarted && !gameOver && score < 100 && (
         <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-40">
           <p className="text-white text-sm md:text-base bg-black/50 backdrop-blur-sm px-4 py-2 rounded-full">
-            {window.matchMedia("(pointer: coarse)").matches ? "Tocá para subir" : "Hacé CLICK para subir"}
+            {esTactil() ? "Tocá para subir" : "Hacé CLICK para subir"}
           </p>
         </div>
       )}

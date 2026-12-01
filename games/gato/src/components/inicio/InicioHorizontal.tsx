@@ -2,7 +2,7 @@ import imgLogo from "../../assets/logo-gato.webp";
 import imgGato from "../../assets/inicio/gato.webp";
 import imgBurbujas from "../../assets/inicio/burbujas.webp";
 import imgCristal from "../../assets/carga/cristal-chico.webp";
-import { instruccionSubir } from "./instruccion";
+import { instruccionSubir, esTactil } from "./instruccion";
 import { FirmaNayic } from "./InicioEscritorio";
 
 // Inicio para celular girado (pantallas bajas y apaisadas), según el diseño de Lucía en Figma
@@ -13,7 +13,7 @@ import { FirmaNayic } from "./InicioEscritorio";
 export default function InicioHorizontal({ onStartClick }: { onStartClick?: () => void }) {
   // En pantallas táctiles la frase es corta ("Tocá la pantalla para subir"): el cartel puede ser
   // más angosto. En compu la frase es larga (barra espaciadora o click) y necesita más ancho.
-  const tactil = window.matchMedia("(pointer: coarse)").matches;
+  const tactil = esTactil();
   return (
     <div className="absolute inset-0">
       {/* Cartel: centrado, un poco más arriba que el medio para dejar lugar al pie */}
@@ -40,7 +40,7 @@ export default function InicioHorizontal({ onStartClick }: { onStartClick?: () =
 
         {/* Gato volando pegado al costado izquierdo, adelante del cartel */}
         <div
-          className="absolute z-10 right-[calc(100%-4vw)] top-[4%] h-[88%] aspect-[228.39/208.385] pointer-events-none"
+          className="flota-suave absolute z-10 right-[calc(100%-4vw)] top-[4%] h-[88%] aspect-[228.39/208.385] pointer-events-none"
           aria-hidden="true"
         >
           <div className="absolute left-[-14%] bottom-[-10%] w-[40%] aspect-[99.315/126.521] rotate-[8deg] overflow-hidden">
@@ -52,7 +52,7 @@ export default function InicioHorizontal({ onStartClick }: { onStartClick?: () =
         </div>
 
         {/* Cristal rosa adelante del cartel, en la esquina de arriba a la derecha (como en el diseño) */}
-        <div className="absolute z-10 right-[-15%] top-[-4%] h-[50%] aspect-square overflow-hidden pointer-events-none" aria-hidden="true">
+        <div className="flota-suave flota-suave--cristal absolute z-10 right-[-15%] top-[-4%] h-[50%] aspect-square overflow-hidden pointer-events-none" aria-hidden="true">
           <img alt="" className="absolute h-[145%] left-[-22.69%] max-w-none top-[-23.33%] w-[146.22%]" src={imgCristal} />
         </div>
 

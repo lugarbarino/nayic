@@ -204,3 +204,13 @@ html, body, #root {
   min-height: 100%;
   min-height: 100dvh;
 }
+
+/* Pantalla de inicio (todas las versiones): el gato y el cristal flotan suave (sube y baja unos pocos px).
+   Se usa la propiedad 'translate' para no pisar otros transform. */
+.flota-suave { animation: flota-suave 4.2s ease-in-out infinite; }
+.flota-suave--cristal { animation-duration: 3.4s; animation-delay: -1.2s; }
+@keyframes flota-suave {
+  0%, 100% { translate: 0 0; rotate: 0deg; }
+  50% { translate: 0 -7px; rotate: -1.5deg; }
+}
+@media (prefers-reduced-motion: reduce) { .flota-suave { animation: none; } }

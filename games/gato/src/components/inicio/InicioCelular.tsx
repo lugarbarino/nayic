@@ -313,7 +313,7 @@ function Group2() {
     <div className="absolute contents left-[calc(50%-197.44px)] top-[calc(50%+37px)] translate-x-[-50%] translate-y-[-50%]">
       <Group1 />
       <div className="absolute h-[182.241px] left-[calc(50%-185.37px)] top-[calc(50%+9.62px)] translate-x-[-50%] translate-y-[-50%] w-[199.736px]" data-name="gato 1">
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        <div className="flota-suave absolute inset-0 overflow-hidden pointer-events-none">
           <img alt="" className="absolute h-[180.8%] left-[-22.26%] max-w-none top-[-39.6%] w-[164.96%]" src={imgGato1} />
         </div>
       </div>
@@ -365,7 +365,7 @@ export default function Start({ onStartClick }: { onStartClick?: () => void }) {
       <Group7 onClick={onStartClick} />
       <Group2 />
       <div className="absolute h-[150px] left-[calc(50%+159px)] top-[calc(50%-13.5px)] translate-x-[-50%] translate-y-[-50%] w-[149px]" data-name="15 1">
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        <div className="flota-suave flota-suave--cristal absolute inset-0 overflow-hidden pointer-events-none">
           <img alt="" className="absolute h-[145%] left-[-22.69%] max-w-none top-[-23.33%] w-[146.22%]" src={img151} />
         </div>
       </div>
