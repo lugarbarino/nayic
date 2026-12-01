@@ -1,111 +1,108 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { Toaster } from 'sonner@2.0.3';
-import svgPathsGameOver from "./imports/svg-o31d2i9gxf";
-import svgPathsMenu from "./imports/svg-texovtyeyu";
-import svgPathsSettings from "./imports/svg-1vwcwo84if";
-import Group59 from "./imports/Group59";
-import Group54 from "./imports/Group54";
-import CircularTimer from "./components/CircularTimer";
-import CircularTimerSlow from "./components/CircularTimerSlow";
-import Loading from "./imports/Loading";
-import MobileControls from "./components/MobileControls";
-import MobileGameUI from "./components/MobileGameUI";
-import FastForward from "./imports/FastForward";
-import AjustesScreen from "./components/AjustesScreen";
-import ModoScreen from "./components/ModoScreen";
-import ComidaScreen from "./components/ComidaScreen";
+import { Toaster } from 'sonner';
+import svgPathsMenu from "./svg/menu";
+import svgPathsSettings from "./svg/ajustes-juego";
+import Group59 from "./components/Inicio";
+import Group54 from "./components/FinDePartida";
+import CircularTimer from "./components/Temporizador";
+import CircularTimerSlow from "./components/TemporizadorLento";
+import Loading from "./components/Cargando";
+import MobileGameUI from "./components/EncabezadoCelular";
+import AjustesScreen from "./components/Ajustes";
+import ModoScreen from "./components/Modo";
+import ComidaScreen from "./components/Comida";
 
 // Snake parts - Heads (4 directions)
-import imgCabezaIzquierda from "figma:asset/03dd6564ea92a4a760826a8adddae5f2cdfd9ea3.png";
-import imgCabezaDerecha from "figma:asset/56480549b559fd8898506729b77be40dcaf76fb6.png";
-import imgCabezaArriba from "figma:asset/0e7ec9fd14cb98cae976a6844d62313e8d7ba8bf.png";
-import imgCabezaAbajo from "figma:asset/b17bd7f3b74f7911997bcc8f2a367189630c9d2d.png";
+import imgCabezaIzquierda from "./assets/cabeza/cabeza-izquierda.webp";
+import imgCabezaDerecha from "./assets/cabeza/cabeza-derecha.webp";
+import imgCabezaArriba from "./assets/cabeza/cabeza-arriba.webp";
+import imgCabezaAbajo from "./assets/cabeza/cabeza-abajo.webp";
 
 // Snake parts - Heads NEUTRAL (4 directions)
-import imgCabezaArribaNeutral from "figma:asset/5a871ddf0318295824a9d8e7dfc643ff8c771041.png";
-import imgCabezaAbajoNeutral from "figma:asset/a864707acba1f750759ddce31b3513376e7d0406.png";
-import imgCabezaIzquierdaNeutral from "figma:asset/4e50ead5ed307603b78298e31653922abf09ff4b.png";
-import imgCabezaDerechaNeutral from "figma:asset/be6560c21506473f79c4cc1c7109e17fb52e1fa6.png";
+import imgCabezaArribaNeutral from "./assets/cabeza/cabeza-arriba-neutral.webp";
+import imgCabezaAbajoNeutral from "./assets/cabeza/cabeza-abajo-neutral.webp";
+import imgCabezaIzquierdaNeutral from "./assets/cabeza/cabeza-izquierda-neutral.webp";
+import imgCabezaDerechaNeutral from "./assets/cabeza/cabeza-derecha-neutral.webp";
 
 // Snake parts - Heads POR COMER (4 directions)
-import imgCabezaArribaPorComer from "figma:asset/81bc347be00cd721b3a96b0eb7cb021c90a4ddba.png";
-import imgCabezaAbajoPorComer from "figma:asset/2d17c83a1ea11678b048ac4ecc53d4e45074cd79.png";
-import imgCabezaIzquierdaPorComer from "figma:asset/c64c0342af231fe92e602d48398629698345f5cb.png";
-import imgCabezaDerechaPorComer from "figma:asset/e63f460e1e091d5ba9fa10d68af2dfe1ecffbf2d.png";
+import imgCabezaArribaPorComer from "./assets/cabeza/cabeza-arriba-por-comer.webp";
+import imgCabezaAbajoPorComer from "./assets/cabeza/cabeza-abajo-por-comer.webp";
+import imgCabezaIzquierdaPorComer from "./assets/cabeza/cabeza-izquierda-por-comer.webp";
+import imgCabezaDerechaPorComer from "./assets/cabeza/cabeza-derecha-por-comer.webp";
 
 // Snake parts - Heads ACHICADAS (4 directions) - para bonus de botella
-import imgCabezaArribaSmall from "figma:asset/5c2f109b17b2b640a27eb44a64b369437faf626f.png";
-import imgCabezaAbajoSmall from "figma:asset/28022797fd9856a6d33005b42b40d5cdfed4f89b.png";
-import imgCabezaIzquierdaSmall from "figma:asset/a46250067822347c11e31c97c58be7ad550c48cf.png";
-import imgCabezaDerechaSmall from "figma:asset/ee1a1180a437d03557bbf8c18b9f11318084bbf1.png";
+import imgCabezaArribaSmall from "./assets/cabeza/cabeza-arriba-chica.webp";
+import imgCabezaAbajoSmall from "./assets/cabeza/cabeza-abajo-chica.webp";
+import imgCabezaIzquierdaSmall from "./assets/cabeza/cabeza-izquierda-chica.webp";
+import imgCabezaDerechaSmall from "./assets/cabeza/cabeza-derecha-chica.webp";
 
 // Snake parts - Heads POR COMER ACHICADAS (4 directions) - para bonus de botella
-import imgCabezaArribaPorComerSmall from "figma:asset/bf4de533e5336add34d644fcbc78ede1d234b357.png";
-import imgCabezaAbajoPorComerSmall from "figma:asset/ee95b22166072b6353d6b4723e9878d37f592f76.png";
-import imgCabezaIzquierdaPorComerSmall from "figma:asset/cf640fe3c74a3257187467690c76c31bad7b544d.png";
-import imgCabezaDerechaPorComerSmall from "figma:asset/41f8a47f6adebbf96c2fa2c5341d3879b6e0758e.png";
+import imgCabezaArribaPorComerSmall from "./assets/cabeza/cabeza-arriba-por-comer-chica.webp";
+import imgCabezaAbajoPorComerSmall from "./assets/cabeza/cabeza-abajo-por-comer-chica.webp";
+import imgCabezaIzquierdaPorComerSmall from "./assets/cabeza/cabeza-izquierda-por-comer-chica.webp";
+import imgCabezaDerechaPorComerSmall from "./assets/cabeza/cabeza-derecha-por-comer-chica.webp";
 
 // Snake parts - Heads ABURRIDO (4 directions)
-import imgCabezaArribaAburrido from "figma:asset/cf1573a6156e77e0b242f6fb68f47a68dd89ac07.png";
-import imgCabezaAbajoAburrido from "figma:asset/e55a183e9e495224171c8e3356eb6dbe2054d391.png";
-import imgCabezaIzquierdaAburrido from "figma:asset/4d7c858e1ae38a4de4add23cff23b374d1b4cea4.png";
-import imgCabezaDerechaAburrido from "figma:asset/46cfbda31ecd44088b95e7c3501b239ad3eec99b.png";
+import imgCabezaArribaAburrido from "./assets/cabeza/cabeza-arriba-aburrido.webp";
+import imgCabezaAbajoAburrido from "./assets/cabeza/cabeza-abajo-aburrido.webp";
+import imgCabezaIzquierdaAburrido from "./assets/cabeza/cabeza-izquierda-aburrido.webp";
+import imgCabezaDerechaAburrido from "./assets/cabeza/cabeza-derecha-aburrido.webp";
 
 // Snake parts - Heads CONTENTA (4 directions)
-import imgCabezaArribaContenta from "figma:asset/7b3979bd7ae52d36b49e6b419de2f6a2624be5fc.png";
-import imgCabezaAbajoContenta from "figma:asset/53961da038393e8e9706356b0524ffd9d967532b.png";
-import imgCabezaIzquierdaContenta from "figma:asset/64031880df3016c0e9df06a1eabc279756dabcd9.png";
-import imgCabezaDerechaContenta from "figma:asset/14d591964e10515111db4c423ebbb988dda7aa2d.png";
+import imgCabezaArribaContenta from "./assets/cabeza/cabeza-arriba-contenta.webp";
+import imgCabezaAbajoContenta from "./assets/cabeza/cabeza-abajo-contenta.webp";
+import imgCabezaIzquierdaContenta from "./assets/cabeza/cabeza-izquierda-contenta.webp";
+import imgCabezaDerechaContenta from "./assets/cabeza/cabeza-derecha-contenta.webp";
 
 // Snake parts - Heads PESTAÑEANDO (4 directions)
-import imgCabezaArribaPestaneando from "figma:asset/59cce188ebc32ea8a63edd53ccc49dd00d923576.png";
-import imgCabezaAbajoPestaneando from "figma:asset/8dfde3308b5bcd763ff5b0a18d0b32fb42930ff2.png";
-import imgCabezaIzquierdaPestaneando from "figma:asset/04e1ca574f6f8a686be211a59f1a05b2c81d6286.png";
-import imgCabezaDerechaPestaneando from "figma:asset/7bc525f2745332c28ff94a0ef22b81dfa2d1c224.png";
+import imgCabezaArribaPestaneando from "./assets/cabeza/cabeza-arriba-pestaneando.webp";
+import imgCabezaAbajoPestaneando from "./assets/cabeza/cabeza-abajo-pestaneando.webp";
+import imgCabezaIzquierdaPestaneando from "./assets/cabeza/cabeza-izquierda-pestaneando.webp";
+import imgCabezaDerechaPestaneando from "./assets/cabeza/cabeza-derecha-pestaneando.webp";
 
 // Snake parts - Heads DAÑADO (hurt/damaged) - 4 directions
-import imgCabezaArribaDanado from "figma:asset/e6bf4c59e7117ea323084cd449f634f162d6c895.png";
-import imgCabezaAbajoDanado from "figma:asset/5410101c82a47c1dfa5355068f5d1da365c08f26.png";
-import imgCabezaIzquierdaDanado from "figma:asset/74e4be4eb69f74fef6ad80792e6a0b35afef9395.png";
-import imgCabezaDerechaDanado from "figma:asset/5dcc4450ac6377d970323984a704b6f312c96699.png";
+import imgCabezaArribaDanado from "./assets/cabeza/cabeza-arriba-danado.webp";
+import imgCabezaAbajoDanado from "./assets/cabeza/cabeza-abajo-danado.webp";
+import imgCabezaIzquierdaDanado from "./assets/cabeza/cabeza-izquierda-danado.webp";
+import imgCabezaDerechaDanado from "./assets/cabeza/cabeza-derecha-danado.webp";
 
 // Snake parts - Heads NEUTRAL AGRANDADAS (para bonus de galleta)
-import imgCabezaNeutralArribaLarge from "figma:asset/cf54a3bfd6f3dabfdafd8550482ad008f3b7299b.png";
-import imgCabezaNeutralAbajoLarge from "figma:asset/81a3c170f0723a8b6341eeb9a9ff0d97c243bd62.png";
-import imgCabezaNeutralIzquierdaLarge from "figma:asset/f24ce4ca8fae935dffad2afa11647a98c2751495.png";
-import imgCabezaNeutralDerechaLarge from "figma:asset/b6524fd6ff595e331f55ada7223269b8f49a3621.png";
+import imgCabezaNeutralArribaLarge from "./assets/cabeza/cabeza-neutral-arriba-grande.webp";
+import imgCabezaNeutralAbajoLarge from "./assets/cabeza/cabeza-neutral-abajo-grande.webp";
+import imgCabezaNeutralIzquierdaLarge from "./assets/cabeza/cabeza-neutral-izquierda-grande.webp";
+import imgCabezaNeutralDerechaLarge from "./assets/cabeza/cabeza-neutral-derecha-grande.webp";
 
 // Snake parts - Heads POR COMER AGRANDADAS (para bonus de galleta)
-import imgCabezaPorComerArribaLarge from "figma:asset/46f46095d84c35a432f692c7cbf171a1bd254568.png";
-import imgCabezaPorComerAbajoLarge from "figma:asset/1798d0c19751fb4459a7dc70e94b52c39927dcee.png";
-import imgCabezaPorComerIzquierdaLarge from "figma:asset/d993b7fdd3b6bdc5e0e76aa3c0c4d40698271946.png";
-import imgCabezaPorComerDerechaLarge from "figma:asset/ef5597d88ee99c4974e368e68b4799a0af2cd186.png";
+import imgCabezaPorComerArribaLarge from "./assets/cabeza/cabeza-por-comer-arriba-grande.webp";
+import imgCabezaPorComerAbajoLarge from "./assets/cabeza/cabeza-por-comer-abajo-grande.webp";
+import imgCabezaPorComerIzquierdaLarge from "./assets/cabeza/cabeza-por-comer-izquierda-grande.webp";
+import imgCabezaPorComerDerechaLarge from "./assets/cabeza/cabeza-por-comer-derecha-grande.webp";
 
 // Snake parts - Segments AGRANDADOS (pattern 1 large) - para bonus de galleta
-import imgPattern1VerticalLarge from "figma:asset/40c9a19a671a7bd22016669310e48a32a0dde433.png";
-import imgPattern1HorizontalLarge from "figma:asset/b21e474a7e6e503824f6210fbec121de7e00b7e9.png";
+import imgPattern1VerticalLarge from "./assets/cuerpo/patron-1-vertical-grande.webp";
+import imgPattern1HorizontalLarge from "./assets/cuerpo/patron-1-horizontal-grande.webp";
 
 // Snake parts - Corners AGRANDADOS (para bonus de galleta)
-import imgCodoSuperiorIzqLarge from "figma:asset/c70cf14d8557147b8eb3caeafa0a025189cb20f7.png";
-import imgCodoSuperiorDerLarge from "figma:asset/814356bc9163d2a97cc722fa5b93d56861c7f0ae.png";
-import imgCodoInferiorIzqLarge from "figma:asset/8957c95cb06f4c750f7e220a86209796aeec840d.png";
-import imgCodoInferiorDerLarge from "figma:asset/4334043353361dd737e838d2eec506793fb91431.png";
+import imgCodoSuperiorIzqLarge from "./assets/cuerpo/codo-superior-izq-grande.webp";
+import imgCodoSuperiorDerLarge from "./assets/cuerpo/codo-superior-der-grande.webp";
+import imgCodoInferiorIzqLarge from "./assets/cuerpo/codo-inferior-izq-grande.webp";
+import imgCodoInferiorDerLarge from "./assets/cuerpo/codo-inferior-der-grande.webp";
 
 // Snake parts - Segments AGRANDADOS (pattern 2 large) - para bonus de galleta
-import imgPattern2VerticalLarge from "figma:asset/3f7e6ce1496b9aabd387f20f70a84048f87efc12.png";
-import imgPattern2HorizontalLarge from "figma:asset/0709c8d7fa941267d5fabe6e40f4f87420388d48.png";
+import imgPattern2VerticalLarge from "./assets/cuerpo/patron-2-vertical-grande.webp";
+import imgPattern2HorizontalLarge from "./assets/cuerpo/patron-2-horizontal-grande.webp";
 
 // Snake parts - Corners AGRANDADOS (pattern 2 large) - para bonus de galleta
-import imgPattern2CodoInferiorIzqLarge from "figma:asset/5c44ad043e9ae4f9672be48fc59df1a8aad7ab15.png";
-import imgPattern2CodoInferiorDerLarge from "figma:asset/e117617ff6503e24da8bfc19353325669d50473e.png";
-import imgPattern2CodoSuperiorIzqLarge from "figma:asset/03f1f72017788cb0d6f57038c19b920cbcf48fca.png";
-import imgPattern2CodoSuperiorDerLarge from "figma:asset/0288091b1ffe079bafc9c65029f2040cf4ad3961.png";
+import imgPattern2CodoInferiorIzqLarge from "./assets/cuerpo/patron-2-codo-inferior-izq-grande.webp";
+import imgPattern2CodoInferiorDerLarge from "./assets/cuerpo/patron-2-codo-inferior-der-grande.webp";
+import imgPattern2CodoSuperiorIzqLarge from "./assets/cuerpo/patron-2-codo-superior-izq-grande.webp";
+import imgPattern2CodoSuperiorDerLarge from "./assets/cuerpo/patron-2-codo-superior-der-grande.webp";
 
 // Snake parts - Tails AGRANDADAS (para bonus de galleta)
-import imgColaArribaLarge from "figma:asset/5c593865f418647ffe2aa894f0ac5c616cf1dc1a.png";
-import imgColaAbajoLarge from "figma:asset/a4c2f8d884fac471b19cf2f32d4273830b2c55ca.png";
-import imgColaIzqLarge from "figma:asset/367d05f3023bf5d000bd60d3d0b41d28db1b73c1.png";
-import imgColaDerLarge from "figma:asset/b6aabd159dfe4e46d1b1463ecb548a7e23dc5355.png";
+import imgColaArribaLarge from "./assets/cola/cola-arriba-grande.webp";
+import imgColaAbajoLarge from "./assets/cola/cola-abajo-grande.webp";
+import imgColaIzqLarge from "./assets/cola/cola-izq-grande.webp";
+import imgColaDerLarge from "./assets/cola/cola-der-grande.webp";
 
 // Aliases for large heads to match function naming convention
 const imgCabezaArribaLarge = imgCabezaNeutralArribaLarge;
@@ -119,349 +116,349 @@ const imgCabezaDerechaPorComerLarge = imgCabezaPorComerIzquierdaLarge; // Swappe
 
 // Snake parts - Heads LENGUA (3 frames x 4 directions)
 // ARRIBA
-import imgCabezaArribaLengua1 from "figma:asset/e5ac54f6d40d467f46d3afab58e145a0a1be50d8.png";
-import imgCabezaArribaLengua2 from "figma:asset/e4ce399d96a2e4f06b47f8de06416f4ad9660340.png";
-import imgCabezaArribaLengua3 from "figma:asset/9ee4ea0cbb152732465718d2a5b8cdd00357824e.png";
+import imgCabezaArribaLengua1 from "./assets/cabeza/cabeza-arriba-lengua-1.webp";
+import imgCabezaArribaLengua2 from "./assets/cabeza/cabeza-arriba-lengua-2.webp";
+import imgCabezaArribaLengua3 from "./assets/cabeza/cabeza-arriba-lengua-3.webp";
 // ABAJO
-import imgCabezaAbajoLengua1 from "figma:asset/6d104492601b2fac619d8609f7b61aa6adc80b34.png";
-import imgCabezaAbajoLengua2 from "figma:asset/b38d778d79f3ffec2f138e55f455ce411f307178.png";
-import imgCabezaAbajoLengua3 from "figma:asset/6231aa1c6c8918e0146816a7acf7bc3624845cf6.png";
+import imgCabezaAbajoLengua1 from "./assets/cabeza/cabeza-abajo-lengua-1.webp";
+import imgCabezaAbajoLengua2 from "./assets/cabeza/cabeza-abajo-lengua-2.webp";
+import imgCabezaAbajoLengua3 from "./assets/cabeza/cabeza-abajo-lengua-3.webp";
 // IZQUIERDA
-import imgCabezaIzquierdaLengua1 from "figma:asset/ebbc966eb38a09e448314efd3c53433144f52876.png";
-import imgCabezaIzquierdaLengua2 from "figma:asset/bca74dce7ab8f7b4e8c472f50cca5fa85e85b2dd.png";
-import imgCabezaIzquierdaLengua3 from "figma:asset/946882db295c28686f8ab73dde8a7f723f6abef3.png";
+import imgCabezaIzquierdaLengua1 from "./assets/cabeza/cabeza-izquierda-lengua-1.webp";
+import imgCabezaIzquierdaLengua2 from "./assets/cabeza/cabeza-izquierda-lengua-2.webp";
+import imgCabezaIzquierdaLengua3 from "./assets/cabeza/cabeza-izquierda-lengua-3.webp";
 // DERECHA
-import imgCabezaDerechaLengua1 from "figma:asset/4e32a4a3f8ce2d32a17a3cc32294473b15ed683d.png";
-import imgCabezaDerechaLengua2 from "figma:asset/302c723a501f51993f08e35e24a9e547ff24ed92.png";
-import imgCabezaDerechaLengua3 from "figma:asset/7763de1c285b130747e2ea32dd6178879113be01.png";
+import imgCabezaDerechaLengua1 from "./assets/cabeza/cabeza-derecha-lengua-1.webp";
+import imgCabezaDerechaLengua2 from "./assets/cabeza/cabeza-derecha-lengua-2.webp";
+import imgCabezaDerechaLengua3 from "./assets/cabeza/cabeza-derecha-lengua-3.webp";
 
 // Snake parts - Tails (4 directions)
-import imgColaIzquierda from "figma:asset/0d909b17fc6b83e427b4e9a453e2ce8875bbb9a3.png";
-import imgColaDerecha from "figma:asset/2cd1193bf888e2ad7823612effdf9287378df13a.png";
-import imgColaArriba from "figma:asset/8b026faf1f81924e8fa5bf3ea3eec2982adb6054.png";
-import imgColaAbajo from "figma:asset/9c8379bd9649494d86f630d00c1ca0af3cb3ea77.png";
+import imgColaIzquierda from "./assets/cola/cola-izquierda.webp";
+import imgColaDerecha from "./assets/cola/cola-derecha.webp";
+import imgColaArriba from "./assets/cola/cola-arriba.webp";
+import imgColaAbajo from "./assets/cola/cola-abajo.webp";
 
 // Snake parts - Tails ACHICADAS - para bonus de botella
-import imgColaArribaSmall from "figma:asset/81f6c3e8311645a11ecd2aaa232d946e10443b7b.png";
-import imgColaAbajoSmall from "figma:asset/f2297b8d5e6aa4682b1db821fa23652ee892246e.png";
-import imgColaDerechaSmall from "figma:asset/da5e2d812196250fe1b3a0c7653d2c592c0031c9.png";
-import imgColaIzquierdaSmall from "figma:asset/657aae2687fbc3b4852232000f1b264d81458739.png";
+import imgColaArribaSmall from "./assets/cola/cola-arriba-chica.webp";
+import imgColaAbajoSmall from "./assets/cola/cola-abajo-chica.webp";
+import imgColaDerechaSmall from "./assets/cola/cola-derecha-chica.webp";
+import imgColaIzquierdaSmall from "./assets/cola/cola-izquierda-chica.webp";
 
 // Snake parts - Segments ACHICADOS (pattern 1 small) - para bonus de botella
-import imgPattern1HorizontalSmall from "figma:asset/a56a0c54787d3f5a44a09ed1bb5a2319eb302f95.png";
-import imgPattern1VerticalSmall from "figma:asset/1054d13001bc67c1befc027a77d34f6e3345f9bd.png";
+import imgPattern1HorizontalSmall from "./assets/cuerpo/patron-1-horizontal-chica.webp";
+import imgPattern1VerticalSmall from "./assets/cuerpo/patron-1-vertical-chica.webp";
 
 // Snake parts - Segments ACHICADOS (pattern 2 small) - para bonus de botella
-import imgPattern2HorizontalSmall from "figma:asset/68ec29eb260cf07b4d9a73c4cddb30fc41d72bab.png";
-import imgPattern2VerticalSmall from "figma:asset/823bfedd85b6dc755d04093013d3b613d3e66672.png";
+import imgPattern2HorizontalSmall from "./assets/cuerpo/patron-2-horizontal-chica.webp";
+import imgPattern2VerticalSmall from "./assets/cuerpo/patron-2-vertical-chica.webp";
 
 // Snake parts - Corners (4 types)
-import imgCodoInferiorIzq from "figma:asset/27288ec07f04ab830d774922354988316c91ddd3.png";
-import imgCodoInferiorDer from "figma:asset/8b1b8a6fd233be24de23b4c278cd09363da94e4c.png";
-import imgCodoSuperiorDer from "figma:asset/20772407a23d8cc6526d70f0082fd53822e6f51f.png";
-import imgCodoSuperiorIzq from "figma:asset/cd1850d6b46576bd2e3c3f06d3c500cf76066cbc.png";
+import imgCodoInferiorIzq from "./assets/cuerpo/codo-inferior-izq.webp";
+import imgCodoInferiorDer from "./assets/cuerpo/codo-inferior-der.webp";
+import imgCodoSuperiorDer from "./assets/cuerpo/codo-superior-der.webp";
+import imgCodoSuperiorIzq from "./assets/cuerpo/codo-superior-izq.webp";
 
 // Snake parts - Corners ACHICADOS (pattern 1 small) - para bonus de botella
-import imgCodoSuperiorDerSmall from "figma:asset/9144ce55b03e63d2037acb49dd78f8956e2446a1.png";
-import imgCodoSuperiorIzqSmall from "figma:asset/5c749a4e2c6a7b83a712658fea3ed28ff34fd1da.png";
-import imgCodoInferiorDerSmall from "figma:asset/18a9b61b94a7fb419a90b8537b27b7229d838229.png";
-import imgCodoInferiorIzqSmall from "figma:asset/b1aef41c0e5d023031dcdf39f99c5abcc72587ec.png";
+import imgCodoSuperiorDerSmall from "./assets/cuerpo/codo-superior-der-chica.webp";
+import imgCodoSuperiorIzqSmall from "./assets/cuerpo/codo-superior-izq-chica.webp";
+import imgCodoInferiorDerSmall from "./assets/cuerpo/codo-inferior-der-chica.webp";
+import imgCodoInferiorIzqSmall from "./assets/cuerpo/codo-inferior-izq-chica.webp";
 
 // Snake parts - Corners ACHICADOS (pattern 2 small) - para bonus de botella
-import imgPattern2CodoInferiorIzqSmall from "figma:asset/9dd0f46e034da99953acba44d218805ce37e527f.png";
-import imgPattern2CodoInferiorDerSmall from "figma:asset/3f4a3e2d5059b787045149d29f0bd403d81587ac.png";
-import imgPattern2CodoSuperiorIzqSmall from "figma:asset/532cb65a67b042b6428a569e25e3e3a573ea7115.png";
-import imgPattern2CodoSuperiorDerSmall from "figma:asset/49ed5ae4219948a5a4b78d2b1c220c0e259c0290.png";
+import imgPattern2CodoInferiorIzqSmall from "./assets/cuerpo/patron-2-codo-inferior-izq-chica.webp";
+import imgPattern2CodoInferiorDerSmall from "./assets/cuerpo/patron-2-codo-inferior-der-chica.webp";
+import imgPattern2CodoSuperiorIzqSmall from "./assets/cuerpo/patron-2-codo-superior-izq-chica.webp";
+import imgPattern2CodoSuperiorDerSmall from "./assets/cuerpo/patron-2-codo-superior-der-chica.webp";
 
 // Body patterns - Pattern 1
-import imgPattern1Gema from "figma:asset/9e87a5bf90ebc0e921a5619c6a8b62d1bd51afc4.png";
-import imgPattern1Horizontal from "figma:asset/c980c997fb45098816d7b975e6c5ee008b3c63ef.png";
-import imgPattern1Vertical from "figma:asset/85a2a7811f8ef42f769a3d06e2f55f0f60872c2f.png";
+import imgPattern1Gema from "./assets/gemas/gema-1.webp";
+import imgPattern1Horizontal from "./assets/cuerpo/patron-1-horizontal.webp";
+import imgPattern1Vertical from "./assets/cuerpo/patron-1-vertical.webp";
 
 // Body patterns - Pattern 2
-import imgPattern2Gema from "figma:asset/b1d7f16723670940432e26716a2eaef5d38e5e77.png";
-import imgPattern2Horizontal from "figma:asset/fdcfa01a7d071425529531120931fcc8f53010a8.png";
-import imgPattern2Vertical from "figma:asset/a0adf5d835502aace490677a3eebd8e885d7dc8a.png";
-import imgPattern2CodoSuperiorDer from "figma:asset/47ec823d7c244405cbd543f63ee5e41f29c533a5.png";
-import imgPattern2CodoSuperiorIzq from "figma:asset/0937f129b573c94f9b10290d656d7957c1105698.png";
-import imgPattern2CodoInferiorIzq from "figma:asset/4c7a20a8f0b3d6e77ad3554f5b64140a4376a267.png";
-import imgPattern2CodoInferiorDer from "figma:asset/d7fc128700598410e8c395943999d00efcba12b7.png";
+import imgPattern2Gema from "./assets/gemas/gema-2.webp";
+import imgPattern2Horizontal from "./assets/cuerpo/patron-2-horizontal.webp";
+import imgPattern2Vertical from "./assets/cuerpo/patron-2-vertical.webp";
+import imgPattern2CodoSuperiorDer from "./assets/cuerpo/patron-2-codo-superior-der.webp";
+import imgPattern2CodoSuperiorIzq from "./assets/cuerpo/patron-2-codo-superior-izq.webp";
+import imgPattern2CodoInferiorIzq from "./assets/cuerpo/patron-2-codo-inferior-izq.webp";
+import imgPattern2CodoInferiorDer from "./assets/cuerpo/patron-2-codo-inferior-der.webp";
 
 // Body patterns - Pattern 3
-import imgPattern3Gema from "figma:asset/03da8c1ff48ea98110168be625467c65b7667767.png";
-import imgPattern3Horizontal from "figma:asset/392c2c96adfe34dd6872f277016ff52b3e2dfee9.png";
-import imgPattern3Vertical from "figma:asset/ac862f4b49a611dee2710f4b11194d6605a41334.png";
-import imgPattern3CodoSuperiorDer from "figma:asset/15eae88157a9223c3092e7a082f932ace92f948c.png";
-import imgPattern3CodoSuperiorIzq from "figma:asset/31a68fe6b23b43f1c7223729556475149ecb72a1.png";
-import imgPattern3CodoInferiorIzq from "figma:asset/92668fde80e67dce1a6c6950cf7ad8862a11c697.png";
-import imgPattern3CodoInferiorDer from "figma:asset/ae25120010d1d39dfb4a2e166b5d01147e0b4a6c.png";
+import imgPattern3Gema from "./assets/gemas/gema-3.webp";
+import imgPattern3Horizontal from "./assets/cuerpo/patron-3-horizontal.webp";
+import imgPattern3Vertical from "./assets/cuerpo/patron-3-vertical.webp";
+import imgPattern3CodoSuperiorDer from "./assets/cuerpo/patron-3-codo-superior-der.webp";
+import imgPattern3CodoSuperiorIzq from "./assets/cuerpo/patron-3-codo-superior-izq.webp";
+import imgPattern3CodoInferiorIzq from "./assets/cuerpo/patron-3-codo-inferior-izq.webp";
+import imgPattern3CodoInferiorDer from "./assets/cuerpo/patron-3-codo-inferior-der.webp";
 
 // Body patterns - Pattern 3 ACHICADO (bottle effect)
-import imgPattern3VerticalSmall from "figma:asset/f4459c9ee768281c9f961a63cf7ed7a03e451136.png";
-import imgPattern3HorizontalSmall from "figma:asset/d51667dfcf09d2edca92b22b46852ede00c1c7e2.png";
-import imgPattern3CodoSuperiorIzqSmall from "figma:asset/8785438ca2cd6c1ce5733dfecc9ef7c8d4b3248d.png";
-import imgPattern3CodoSuperiorDerSmall from "figma:asset/cca05bbbdb9fb038bb7af9b6c272fb21df6c7cce.png";
-import imgPattern3CodoInferiorIzqSmall from "figma:asset/0de5d8a2139528bbb823ee99ba595c451aa4c1cd.png";
-import imgPattern3CodoInferiorDerSmall from "figma:asset/a823b69bf7e43e4adc1620f73df5f32a4ba67397.png";
+import imgPattern3VerticalSmall from "./assets/cuerpo/patron-3-vertical-chica.webp";
+import imgPattern3HorizontalSmall from "./assets/cuerpo/patron-3-horizontal-chica.webp";
+import imgPattern3CodoSuperiorIzqSmall from "./assets/cuerpo/patron-3-codo-superior-izq-chica.webp";
+import imgPattern3CodoSuperiorDerSmall from "./assets/cuerpo/patron-3-codo-superior-der-chica.webp";
+import imgPattern3CodoInferiorIzqSmall from "./assets/cuerpo/patron-3-codo-inferior-izq-chica.webp";
+import imgPattern3CodoInferiorDerSmall from "./assets/cuerpo/patron-3-codo-inferior-der-chica.webp";
 
 // Body patterns - Pattern 3 AGRANDADO (cookie effect)
-import imgPattern3VerticalLarge from "figma:asset/f17258a2baa394892c1a4d4bdc53d864b39dd56c.png";
-import imgPattern3HorizontalLarge from "figma:asset/3a1c3af405b9718020c5afab4b43870661461fc2.png";
-import imgPattern3CodoSuperiorIzqLarge from "figma:asset/5e67e59b780995bc1dd5f1d0f7eebf3c7c760f67.png";
-import imgPattern3CodoSuperiorDerLarge from "figma:asset/cdd098a355023145725f7205019c8e835af17be0.png";
-import imgPattern3CodoInferiorIzqLarge from "figma:asset/3f66fabab3a1260c3641c8e572b4be79c888a311.png";
-import imgPattern3CodoInferiorDerLarge from "figma:asset/2eb79286944582a61fde2092543f1b18987ed0af.png";
+import imgPattern3VerticalLarge from "./assets/cuerpo/patron-3-vertical-grande.webp";
+import imgPattern3HorizontalLarge from "./assets/cuerpo/patron-3-horizontal-grande.webp";
+import imgPattern3CodoSuperiorIzqLarge from "./assets/cuerpo/patron-3-codo-superior-izq-grande.webp";
+import imgPattern3CodoSuperiorDerLarge from "./assets/cuerpo/patron-3-codo-superior-der-grande.webp";
+import imgPattern3CodoInferiorIzqLarge from "./assets/cuerpo/patron-3-codo-inferior-izq-grande.webp";
+import imgPattern3CodoInferiorDerLarge from "./assets/cuerpo/patron-3-codo-inferior-der-grande.webp";
 
 // Body patterns - Pattern 4
-import imgPattern4Gema from "figma:asset/f4603a8296b29b12b721384168b75d0f1df47bdb.png";
-import imgPattern4Horizontal from "figma:asset/28b84623abd4f98dcd9165a52e2bf53367429056.png";
-import imgPattern4Vertical from "figma:asset/a1602d80d0b798ce64417d96592968aa3b0ee3c4.png";
-import imgPattern4CodoSuperiorIzq from "figma:asset/09ae06bac5a0be269479a1ac1e0c50e1dc4b09f2.png";
-import imgPattern4CodoSuperiorDer from "figma:asset/da7f603a32d3aca35dec0cd2d2807feacc55f133.png";
-import imgPattern4CodoInferiorIzq from "figma:asset/8b1c5a6cd049b4eee459faf6b27a2bb62f986245.png";
-import imgPattern4CodoInferiorDer from "figma:asset/9bd664ac5a2d92e9f48c3e23c4ad6edd9f9084f8.png";
+import imgPattern4Gema from "./assets/gemas/gema-4.webp";
+import imgPattern4Horizontal from "./assets/cuerpo/patron-4-horizontal.webp";
+import imgPattern4Vertical from "./assets/cuerpo/patron-4-vertical.webp";
+import imgPattern4CodoSuperiorIzq from "./assets/cuerpo/patron-4-codo-superior-izq.webp";
+import imgPattern4CodoSuperiorDer from "./assets/cuerpo/patron-4-codo-superior-der.webp";
+import imgPattern4CodoInferiorIzq from "./assets/cuerpo/patron-4-codo-inferior-izq.webp";
+import imgPattern4CodoInferiorDer from "./assets/cuerpo/patron-4-codo-inferior-der.webp";
 
 // Body patterns - Pattern 4 ACHICADO (bottle effect)
-import imgPattern4VerticalSmall from "figma:asset/c578e89a6d3dd9e14cc5a51ef48bdb1ee5e37960.png";
-import imgPattern4HorizontalSmall from "figma:asset/bb1712ae4fb13985368f50cc69be508ebca9e178.png";
-import imgPattern4CodoSuperiorIzqSmall from "figma:asset/3bcbdaa2e118ee8a757839b05194e527d0f1b06a.png";
-import imgPattern4CodoSuperiorDerSmall from "figma:asset/6fdc36ca6151d0a1c775d3816d38236f59d96332.png";
-import imgPattern4CodoInferiorIzqSmall from "figma:asset/4039e7c6bcdd283ddda52e406694522cda592b4c.png";
-import imgPattern4CodoInferiorDerSmall from "figma:asset/28647d19c1f4c3e413710a2bda9a401cab794579.png";
+import imgPattern4VerticalSmall from "./assets/cuerpo/patron-4-vertical-chica.webp";
+import imgPattern4HorizontalSmall from "./assets/cuerpo/patron-4-horizontal-chica.webp";
+import imgPattern4CodoSuperiorIzqSmall from "./assets/cuerpo/patron-4-codo-superior-izq-chica.webp";
+import imgPattern4CodoSuperiorDerSmall from "./assets/cuerpo/patron-4-codo-superior-der-chica.webp";
+import imgPattern4CodoInferiorIzqSmall from "./assets/cuerpo/patron-4-codo-inferior-izq-chica.webp";
+import imgPattern4CodoInferiorDerSmall from "./assets/cuerpo/patron-4-codo-inferior-der-chica.webp";
 
 // Body patterns - Pattern 4 AGRANDADO (cookie effect)
-import imgPattern4VerticalLarge from "figma:asset/ce837c48fa3be3c620e196919675f92384e1b49d.png";
-import imgPattern4HorizontalLarge from "figma:asset/a83a44104bce76f2cec7ab237035dc8022c29062.png";
-import imgPattern4CodoSuperiorIzqLarge from "figma:asset/1824661e402f0fd4a413be17ff5e78669e0f45d1.png";
-import imgPattern4CodoSuperiorDerLarge from "figma:asset/5ff7c952d45ecd67d55755e8b1aec007b1e44c8f.png";
-import imgPattern4CodoInferiorIzqLarge from "figma:asset/13912172798f386e42a9c837607145edcb943457.png";
-import imgPattern4CodoInferiorDerLarge from "figma:asset/56339f2fbf23ea2e540d45e6532e48eb046a5831.png";
+import imgPattern4VerticalLarge from "./assets/cuerpo/patron-4-vertical-grande.webp";
+import imgPattern4HorizontalLarge from "./assets/cuerpo/patron-4-horizontal-grande.webp";
+import imgPattern4CodoSuperiorIzqLarge from "./assets/cuerpo/patron-4-codo-superior-izq-grande.webp";
+import imgPattern4CodoSuperiorDerLarge from "./assets/cuerpo/patron-4-codo-superior-der-grande.webp";
+import imgPattern4CodoInferiorIzqLarge from "./assets/cuerpo/patron-4-codo-inferior-izq-grande.webp";
+import imgPattern4CodoInferiorDerLarge from "./assets/cuerpo/patron-4-codo-inferior-der-grande.webp";
 
 // Body patterns - Pattern 5
-import imgPattern5Gema from "figma:asset/6914bccf04c265b3ebfe98cd91ef7ecc724568ed.png";
-import imgPattern5Horizontal from "figma:asset/05a7fa473d04e75203445c8e4982047c24562ad6.png";
-import imgPattern5Vertical from "figma:asset/acc56ea2f6a6d71fef3850ef111b443c41d4bf78.png";
-import imgPattern5CodoSuperiorDer from "figma:asset/357bf5b0d0384cfa2a991df9391edba5ad5cb6a8.png";
-import imgPattern5CodoSuperiorIzq from "figma:asset/3ed27ccbbc4d2165a885120a39d492f7debdf6d3.png";
-import imgPattern5CodoInferiorIzq from "figma:asset/50450b5d6a13fe00f2ad691ac4ed7468af210be9.png";
-import imgPattern5CodoInferiorDer from "figma:asset/164634bb28fdf59610e6b5f1131ddc2c3a9109e5.png";
+import imgPattern5Gema from "./assets/gemas/gema-5.webp";
+import imgPattern5Horizontal from "./assets/cuerpo/patron-5-horizontal.webp";
+import imgPattern5Vertical from "./assets/cuerpo/patron-5-vertical.webp";
+import imgPattern5CodoSuperiorDer from "./assets/cuerpo/patron-5-codo-superior-der.webp";
+import imgPattern5CodoSuperiorIzq from "./assets/cuerpo/patron-5-codo-superior-izq.webp";
+import imgPattern5CodoInferiorIzq from "./assets/cuerpo/patron-5-codo-inferior-izq.webp";
+import imgPattern5CodoInferiorDer from "./assets/cuerpo/patron-5-codo-inferior-der.webp";
 
 // Body patterns - Pattern 5 ACHICADO (bottle effect)
-import imgPattern5VerticalSmall from "figma:asset/f90146e745c0e4d951fc5a20f9e19c83be897ac3.png";
-import imgPattern5HorizontalSmall from "figma:asset/08b3484cc165c1aa00289ee1a0f56b6758568de2.png";
-import imgPattern5CodoSuperiorIzqSmall from "figma:asset/2b950286f31f3ad7007ad949a221b8d2c6866624.png";
-import imgPattern5CodoSuperiorDerSmall from "figma:asset/bc1319df8a52032daa6207e369c0add3917438ac.png";
-import imgPattern5CodoInferiorIzqSmall from "figma:asset/83eba66a4e78c1328b186cdc232354812128fdd7.png";
-import imgPattern5CodoInferiorDerSmall from "figma:asset/2be3c32bfaf1d4770c6179e2529e57d8a615d1f3.png";
+import imgPattern5VerticalSmall from "./assets/cuerpo/patron-5-vertical-chica.webp";
+import imgPattern5HorizontalSmall from "./assets/cuerpo/patron-5-horizontal-chica.webp";
+import imgPattern5CodoSuperiorIzqSmall from "./assets/cuerpo/patron-5-codo-superior-izq-chica.webp";
+import imgPattern5CodoSuperiorDerSmall from "./assets/cuerpo/patron-5-codo-superior-der-chica.webp";
+import imgPattern5CodoInferiorIzqSmall from "./assets/cuerpo/patron-5-codo-inferior-izq-chica.webp";
+import imgPattern5CodoInferiorDerSmall from "./assets/cuerpo/patron-5-codo-inferior-der-chica.webp";
 
 // Body patterns - Pattern 5 AGRANDADO (cookie effect)
-import imgPattern5VerticalLarge from "figma:asset/e86b5a18ef45df1ecb4e5b20551f5260a29bd0b9.png";
-import imgPattern5HorizontalLarge from "figma:asset/81d69c6e575d9df0e2570daf7f326843c3f34066.png";
-import imgPattern5CodoSuperiorIzqLarge from "figma:asset/df10f896acf0b51b483a12b4a5e591fe49b65066.png";
-import imgPattern5CodoSuperiorDerLarge from "figma:asset/a1df1f775c53022ac20c6ed81674505290e257c3.png";
-import imgPattern5CodoInferiorIzqLarge from "figma:asset/b64609e0522b45430feed68473744bdda0615aa7.png";
-import imgPattern5CodoInferiorDerLarge from "figma:asset/ffefee866a17fd364e3b70b2c377ff44b7689d71.png";
+import imgPattern5VerticalLarge from "./assets/cuerpo/patron-5-vertical-grande.webp";
+import imgPattern5HorizontalLarge from "./assets/cuerpo/patron-5-horizontal-grande.webp";
+import imgPattern5CodoSuperiorIzqLarge from "./assets/cuerpo/patron-5-codo-superior-izq-grande.webp";
+import imgPattern5CodoSuperiorDerLarge from "./assets/cuerpo/patron-5-codo-superior-der-grande.webp";
+import imgPattern5CodoInferiorIzqLarge from "./assets/cuerpo/patron-5-codo-inferior-izq-grande.webp";
+import imgPattern5CodoInferiorDerLarge from "./assets/cuerpo/patron-5-codo-inferior-der-grande.webp";
 
 // Body patterns - Pattern 6
-import imgPattern6Gema from "figma:asset/429ee6d13507f6a3138f7444a71e14a1ac6324e7.png";
-import imgPattern6Horizontal from "figma:asset/7f55448415cb3fcf9ebf5cfaf486a210268bd387.png";
-import imgPattern6Vertical from "figma:asset/d1191f7f4bcc8638253e8fc408a354a480eb2f92.png";
-import imgPattern6CodoSuperiorIzq from "figma:asset/a7faf661b6794b3ad6bb14715a15628c2f078d4d.png";
-import imgPattern6CodoSuperiorDer from "figma:asset/325de1125bcef1744600d9fa635f27a13d6ea474.png";
-import imgPattern6CodoInferiorIzq from "figma:asset/b39003a7a5bbea9a0ef92963fddc5ad38eefbd81.png";
-import imgPattern6CodoInferiorDer from "figma:asset/f67d0785f68cd7493b41de91a269c6987544f42b.png";
+import imgPattern6Gema from "./assets/gemas/gema-6.webp";
+import imgPattern6Horizontal from "./assets/cuerpo/patron-6-horizontal.webp";
+import imgPattern6Vertical from "./assets/cuerpo/patron-6-vertical.webp";
+import imgPattern6CodoSuperiorIzq from "./assets/cuerpo/patron-6-codo-superior-izq.webp";
+import imgPattern6CodoSuperiorDer from "./assets/cuerpo/patron-6-codo-superior-der.webp";
+import imgPattern6CodoInferiorIzq from "./assets/cuerpo/patron-6-codo-inferior-izq.webp";
+import imgPattern6CodoInferiorDer from "./assets/cuerpo/patron-6-codo-inferior-der.webp";
 
 // Body patterns - Pattern 6 ACHICADO (bottle effect)
-import imgPattern6VerticalSmall from "figma:asset/216b9cc2abb1d43650e8af03042fbcbce1393fba.png";
-import imgPattern6HorizontalSmall from "figma:asset/ce071c7707fec6d497e22071d0383ce1e3cf5efc.png";
-import imgPattern6CodoSuperiorIzqSmall from "figma:asset/fb6c27d9d47bd58a8183e310bdb691dd305f02a7.png";
-import imgPattern6CodoSuperiorDerSmall from "figma:asset/83c3029bbfc969b77f225e0ae54bc645d2c02de5.png";
-import imgPattern6CodoInferiorIzqSmall from "figma:asset/d380c0933f208e356ed54a3093f325664a76e7ff.png";
-import imgPattern6CodoInferiorDerSmall from "figma:asset/bf331db07f281423b131502f9c3b7cc1b0189028.png";
+import imgPattern6VerticalSmall from "./assets/cuerpo/patron-6-vertical-chica.webp";
+import imgPattern6HorizontalSmall from "./assets/cuerpo/patron-6-horizontal-chica.webp";
+import imgPattern6CodoSuperiorIzqSmall from "./assets/cuerpo/patron-6-codo-superior-izq-chica.webp";
+import imgPattern6CodoSuperiorDerSmall from "./assets/cuerpo/patron-6-codo-superior-der-chica.webp";
+import imgPattern6CodoInferiorIzqSmall from "./assets/cuerpo/patron-6-codo-inferior-izq-chica.webp";
+import imgPattern6CodoInferiorDerSmall from "./assets/cuerpo/patron-6-codo-inferior-der-chica.webp";
 
 // Body patterns - Pattern 6 AGRANDADO (cookie effect)
-import imgPattern6VerticalLarge from "figma:asset/50a5ef51e86d86d710fdb2d4c1081f96d2cee77f.png";
-import imgPattern6HorizontalLarge from "figma:asset/a96902888d0385fd6c166f3e656984765ff4bd43.png";
-import imgPattern6CodoSuperiorIzqLarge from "figma:asset/bc67184eb16e55bc94d79232208dbeb54de1d13e.png";
-import imgPattern6CodoSuperiorDerLarge from "figma:asset/a89af8878ee28fc69383a2ce6754f260361485e1.png";
-import imgPattern6CodoInferiorIzqLarge from "figma:asset/053992891f66ab4c841837baf45eb199bfe4cdf5.png";
-import imgPattern6CodoInferiorDerLarge from "figma:asset/614d16fdb5d5f660a2b67ac8b531fcacf78d9f8b.png";
+import imgPattern6VerticalLarge from "./assets/cuerpo/patron-6-vertical-grande.webp";
+import imgPattern6HorizontalLarge from "./assets/cuerpo/patron-6-horizontal-grande.webp";
+import imgPattern6CodoSuperiorIzqLarge from "./assets/cuerpo/patron-6-codo-superior-izq-grande.webp";
+import imgPattern6CodoSuperiorDerLarge from "./assets/cuerpo/patron-6-codo-superior-der-grande.webp";
+import imgPattern6CodoInferiorIzqLarge from "./assets/cuerpo/patron-6-codo-inferior-izq-grande.webp";
+import imgPattern6CodoInferiorDerLarge from "./assets/cuerpo/patron-6-codo-inferior-der-grande.webp";
 
 // Body patterns - Pattern 7
-import imgPattern7Gema from "figma:asset/4b872ad673836604177340da77baa150c631fbcc.png";
-import imgPattern7Horizontal from "figma:asset/863778db8ffe0fefc6ca7f34502c5e34f54aa5ad.png";
-import imgPattern7Vertical from "figma:asset/ad265a3ac436080c0df8bcc0b12e99f0c7428d4c.png";
-import imgPattern7CodoSuperiorIzq from "figma:asset/a2df48539aa6caf32b3c65c9f0fc5cb15c23bca3.png";
-import imgPattern7CodoSuperiorDer from "figma:asset/28c5d1656c4356e4fad12a814d42e71e4acd73ee.png";
-import imgPattern7CodoInferiorIzq from "figma:asset/4fbb13de7e1468cc370622ee1193a341b4a038c9.png";
-import imgPattern7CodoInferiorDer from "figma:asset/c067b177c8c5897ef102384d8e97a8ffcff85675.png";
-import imgPattern7VerticalSmall from "figma:asset/42507bdfd6905a9a16631dc3ff96a76b473e4761.png";
-import imgPattern7HorizontalSmall from "figma:asset/1523564c640d65abfbbce3eea36d823ffb6ef489.png";
-import imgPattern7CodoSuperiorIzqSmall from "figma:asset/1d002f4c0ed14e972ac2a83736427aff20357820.png";
-import imgPattern7CodoSuperiorDerSmall from "figma:asset/28a42c199e50bb0ef64793bc788dd190461b62d4.png";
-import imgPattern7CodoInferiorIzqSmall from "figma:asset/c05e62b205c7b51bf5f13b0beae95d6d0e4129eb.png";
-import imgPattern7CodoInferiorDerSmall from "figma:asset/f04e8d7160fe1b73712d82faa49355dbeabbe8c2.png";
+import imgPattern7Gema from "./assets/gemas/gema-7.webp";
+import imgPattern7Horizontal from "./assets/cuerpo/patron-7-horizontal.webp";
+import imgPattern7Vertical from "./assets/cuerpo/patron-7-vertical.webp";
+import imgPattern7CodoSuperiorIzq from "./assets/cuerpo/patron-7-codo-superior-izq.webp";
+import imgPattern7CodoSuperiorDer from "./assets/cuerpo/patron-7-codo-superior-der.webp";
+import imgPattern7CodoInferiorIzq from "./assets/cuerpo/patron-7-codo-inferior-izq.webp";
+import imgPattern7CodoInferiorDer from "./assets/cuerpo/patron-7-codo-inferior-der.webp";
+import imgPattern7VerticalSmall from "./assets/cuerpo/patron-7-vertical-chica.webp";
+import imgPattern7HorizontalSmall from "./assets/cuerpo/patron-7-horizontal-chica.webp";
+import imgPattern7CodoSuperiorIzqSmall from "./assets/cuerpo/patron-7-codo-superior-izq-chica.webp";
+import imgPattern7CodoSuperiorDerSmall from "./assets/cuerpo/patron-7-codo-superior-der-chica.webp";
+import imgPattern7CodoInferiorIzqSmall from "./assets/cuerpo/patron-7-codo-inferior-izq-chica.webp";
+import imgPattern7CodoInferiorDerSmall from "./assets/cuerpo/patron-7-codo-inferior-der-chica.webp";
 
 // Body patterns - Pattern 7 AGRANDADO (cookie effect)
-import imgPattern7VerticalLarge from "figma:asset/d5dc4c662de5f4dfa9e553b9032319d1f0a77d77.png";
-import imgPattern7HorizontalLarge from "figma:asset/ddfb896f663a717c19e314625fbe54071c685bf4.png";
-import imgPattern7CodoSuperiorIzqLarge from "figma:asset/4991c07f9577495fddce554c8fe79720dedfb2cd.png";
-import imgPattern7CodoSuperiorDerLarge from "figma:asset/910645fe5a0187c4c524cf079a284ebb73587217.png";
-import imgPattern7CodoInferiorIzqLarge from "figma:asset/9e00364d557e12c69067d70d941d6de9076e2d30.png";
-import imgPattern7CodoInferiorDerLarge from "figma:asset/ef34ba3296cb7726deb3f14100a0c9345a9ee57c.png";
+import imgPattern7VerticalLarge from "./assets/cuerpo/patron-7-vertical-grande.webp";
+import imgPattern7HorizontalLarge from "./assets/cuerpo/patron-7-horizontal-grande.webp";
+import imgPattern7CodoSuperiorIzqLarge from "./assets/cuerpo/patron-7-codo-superior-izq-grande.webp";
+import imgPattern7CodoSuperiorDerLarge from "./assets/cuerpo/patron-7-codo-superior-der-grande.webp";
+import imgPattern7CodoInferiorIzqLarge from "./assets/cuerpo/patron-7-codo-inferior-izq-grande.webp";
+import imgPattern7CodoInferiorDerLarge from "./assets/cuerpo/patron-7-codo-inferior-der-grande.webp";
 
 // Body patterns - Pattern 8
-import imgPattern8Gema from "figma:asset/2c34e9ab4dc9e80b02bfcf5f3bcd985b40141a29.png";
-import imgPattern8Horizontal from "figma:asset/b4e6073676466d4e215c803dfd6e27440cd0b14c.png";
-import imgPattern8Vertical from "figma:asset/b17673bcf951e4939649f76a2f995c5e3dcb4205.png";
-import imgPattern8CodoSuperiorIzq from "figma:asset/fe429dc4ff009a7625da37e056610a9e5fb6b9ff.png";
-import imgPattern8CodoSuperiorDer from "figma:asset/6c39451962dc5bca9882ab904109e3b8e69a46a6.png";
-import imgPattern8CodoInferiorIzq from "figma:asset/06371f022b8ae1c07f9894cff4dece7e6d1412fa.png";
-import imgPattern8CodoInferiorDer from "figma:asset/69a4e101c017d0f5034ccc1462914c28432e8ba1.png";
-import imgPattern8VerticalSmall from "figma:asset/4274b1a4d0e6d9ac5595323cb906f10a77bfd044.png";
-import imgPattern8HorizontalSmall from "figma:asset/6d5d68c327f84213871e48b74d23fa635e52a763.png";
-import imgPattern8CodoSuperiorIzqSmall from "figma:asset/584c3b9bf2908344e5685a935753756f7f5ae9b2.png";
-import imgPattern8CodoSuperiorDerSmall from "figma:asset/dee8f92427745876586938bc77602ac5143db3ae.png";
-import imgPattern8CodoInferiorIzqSmall from "figma:asset/070bf381da490cea8d3b4294b260e05a66ed5f22.png";
-import imgPattern8CodoInferiorDerSmall from "figma:asset/28b88252028a1f9095e8cf12a40ebdfc9a985c07.png";
+import imgPattern8Gema from "./assets/gemas/gema-8.webp";
+import imgPattern8Horizontal from "./assets/cuerpo/patron-8-horizontal.webp";
+import imgPattern8Vertical from "./assets/cuerpo/patron-8-vertical.webp";
+import imgPattern8CodoSuperiorIzq from "./assets/cuerpo/patron-8-codo-superior-izq.webp";
+import imgPattern8CodoSuperiorDer from "./assets/cuerpo/patron-8-codo-superior-der.webp";
+import imgPattern8CodoInferiorIzq from "./assets/cuerpo/patron-8-codo-inferior-izq.webp";
+import imgPattern8CodoInferiorDer from "./assets/cuerpo/patron-8-codo-inferior-der.webp";
+import imgPattern8VerticalSmall from "./assets/cuerpo/patron-8-vertical-chica.webp";
+import imgPattern8HorizontalSmall from "./assets/cuerpo/patron-8-horizontal-chica.webp";
+import imgPattern8CodoSuperiorIzqSmall from "./assets/cuerpo/patron-8-codo-superior-izq-chica.webp";
+import imgPattern8CodoSuperiorDerSmall from "./assets/cuerpo/patron-8-codo-superior-der-chica.webp";
+import imgPattern8CodoInferiorIzqSmall from "./assets/cuerpo/patron-8-codo-inferior-izq-chica.webp";
+import imgPattern8CodoInferiorDerSmall from "./assets/cuerpo/patron-8-codo-inferior-der-chica.webp";
 
 // Body patterns - Pattern 8 AGRANDADO (cookie effect)
-import imgPattern8VerticalLarge from "figma:asset/a06915baf69115836bc59f3a46ce2d3a688512d2.png";
-import imgPattern8HorizontalLarge from "figma:asset/feff702561f00759ce2687a21501817e88810041.png";
-import imgPattern8CodoSuperiorIzqLarge from "figma:asset/45ff13ed086eeb6d0f443fe3ffa96352caa7884f.png";
-import imgPattern8CodoSuperiorDerLarge from "figma:asset/8a5ad7398a5c983613f54ad7e9ca5f14f19606e0.png";
-import imgPattern8CodoInferiorIzqLarge from "figma:asset/0590e6c5029eb41bb3044bcd76a9abb7d3259bdf.png";
-import imgPattern8CodoInferiorDerLarge from "figma:asset/fdab7f535f9d56b5af35777c00db148cbb8e72a0.png";
+import imgPattern8VerticalLarge from "./assets/cuerpo/patron-8-vertical-grande.webp";
+import imgPattern8HorizontalLarge from "./assets/cuerpo/patron-8-horizontal-grande.webp";
+import imgPattern8CodoSuperiorIzqLarge from "./assets/cuerpo/patron-8-codo-superior-izq-grande.webp";
+import imgPattern8CodoSuperiorDerLarge from "./assets/cuerpo/patron-8-codo-superior-der-grande.webp";
+import imgPattern8CodoInferiorIzqLarge from "./assets/cuerpo/patron-8-codo-inferior-izq-grande.webp";
+import imgPattern8CodoInferiorDerLarge from "./assets/cuerpo/patron-8-codo-inferior-der-grande.webp";
 
 // Body patterns - Pattern 9
-import imgPattern9Gema from "figma:asset/52fd77866b58aaca49b4e29d52e87cb5ad9a4990.png";
-import imgPattern9Horizontal from "figma:asset/2152ce401e32869dc133b9f9e91288d2907b6737.png";
-import imgPattern9Vertical from "figma:asset/38e725cc606109f427727a50b93b6add75307a07.png";
-import imgPattern9CodoSuperiorIzq from "figma:asset/b9f66e760fa823680248488df1db147114748ffa.png";
-import imgPattern9CodoSuperiorDer from "figma:asset/7d4a0b02ee35a54bd2de1f3572503f250d1e98e8.png";
-import imgPattern9VerticalSmall from "figma:asset/8c54b10a95f653b4eccd63869f5be95a5da97051.png";
-import imgPattern9HorizontalSmall from "figma:asset/1178d31842fad79f4bca0b2e1e7f4667dc97486f.png";
-import imgPattern9CodoSuperiorIzqSmall from "figma:asset/ebe0ef54dadb0720a1adf587c4d1668a9e1637de.png";
-import imgPattern9CodoSuperiorDerSmall from "figma:asset/0e93d25cf95225746fa6436ac42f5dc4c211c71a.png";
-import imgPattern9CodoInferiorIzqSmall from "figma:asset/dc27dba977fd140ce0de2a84b8827158996541e2.png";
-import imgPattern9CodoInferiorDerSmall from "figma:asset/142e7c4ce6ab9129ad6edd3302b811ef6245c86d.png";
-import imgPattern9CodoInferiorIzq from "figma:asset/03232b145cf78429f02e1b31290208facec7e6b5.png";
-import imgPattern9CodoInferiorDer from "figma:asset/fa3c8206a04082ae39dec6f190503285b317e31e.png";
+import imgPattern9Gema from "./assets/gemas/gema-9.webp";
+import imgPattern9Horizontal from "./assets/cuerpo/patron-9-horizontal.webp";
+import imgPattern9Vertical from "./assets/cuerpo/patron-9-vertical.webp";
+import imgPattern9CodoSuperiorIzq from "./assets/cuerpo/patron-9-codo-superior-izq.webp";
+import imgPattern9CodoSuperiorDer from "./assets/cuerpo/patron-9-codo-superior-der.webp";
+import imgPattern9VerticalSmall from "./assets/cuerpo/patron-9-vertical-chica.webp";
+import imgPattern9HorizontalSmall from "./assets/cuerpo/patron-9-horizontal-chica.webp";
+import imgPattern9CodoSuperiorIzqSmall from "./assets/cuerpo/patron-9-codo-superior-izq-chica.webp";
+import imgPattern9CodoSuperiorDerSmall from "./assets/cuerpo/patron-9-codo-superior-der-chica.webp";
+import imgPattern9CodoInferiorIzqSmall from "./assets/cuerpo/patron-9-codo-inferior-izq-chica.webp";
+import imgPattern9CodoInferiorDerSmall from "./assets/cuerpo/patron-9-codo-inferior-der-chica.webp";
+import imgPattern9CodoInferiorIzq from "./assets/cuerpo/patron-9-codo-inferior-izq.webp";
+import imgPattern9CodoInferiorDer from "./assets/cuerpo/patron-9-codo-inferior-der.webp";
 
 // Body patterns - Pattern 9 AGRANDADO (cookie effect)
-import imgPattern9VerticalLarge from "figma:asset/8cad2da0218a440f3aaa3da87e4605c4ca37adc1.png";
-import imgPattern9HorizontalLarge from "figma:asset/ea3bd73dd8074e41d7316c7107e191c5b45c9739.png";
-import imgPattern9CodoSuperiorIzqLarge from "figma:asset/63a3d6abe12767d741ecc64c8f99ee79c68251c9.png";
-import imgPattern9CodoSuperiorDerLarge from "figma:asset/aa0ab1c1f89712fc06b518e951eb621ed730d898.png";
-import imgPattern9CodoInferiorIzqLarge from "figma:asset/49fae1c858e7f4dca5a19b51928b9906105aae5a.png";
-import imgPattern9CodoInferiorDerLarge from "figma:asset/d7bd2322540c55f3661d6dfa714a90d32d501581.png";
+import imgPattern9VerticalLarge from "./assets/cuerpo/patron-9-vertical-grande.webp";
+import imgPattern9HorizontalLarge from "./assets/cuerpo/patron-9-horizontal-grande.webp";
+import imgPattern9CodoSuperiorIzqLarge from "./assets/cuerpo/patron-9-codo-superior-izq-grande.webp";
+import imgPattern9CodoSuperiorDerLarge from "./assets/cuerpo/patron-9-codo-superior-der-grande.webp";
+import imgPattern9CodoInferiorIzqLarge from "./assets/cuerpo/patron-9-codo-inferior-izq-grande.webp";
+import imgPattern9CodoInferiorDerLarge from "./assets/cuerpo/patron-9-codo-inferior-der-grande.webp";
 
 // Body patterns - Pattern 10
-import imgPattern10Gema from "figma:asset/8381b8ed749b7e7980d316315e47097af0b58e69.png";
-import imgPattern10Horizontal from "figma:asset/6099c9da517667d03851acb164572f3827f0105b.png";
-import imgPattern10Vertical from "figma:asset/f1b1c902bfac452e7b65e2da414c55dfa706d289.png";
-import imgPattern10CodoSuperiorIzq from "figma:asset/98668808f86894c9a77c8aab23a5af19abbf5d59.png";
-import imgPattern10CodoSuperiorDer from "figma:asset/c7b3f55feed3713dbfe92c1c7a602ec7bf2a606e.png";
-import imgPattern10CodoInferiorIzq from "figma:asset/5913c9b1068ebe9c120f8bebd3e8b31b25ae230b.png";
-import imgPattern10CodoInferiorDer from "figma:asset/3f82e0844867453501047006d044d99915f0c172.png";
-import imgPattern10VerticalSmall from "figma:asset/6706358dcf66ce0b65627480f3ce6b7acb77068d.png";
-import imgPattern10HorizontalSmall from "figma:asset/b7807b280fee1da6661d249831571c161b18d2f8.png";
-import imgPattern10CodoSuperiorIzqSmall from "figma:asset/21332b6f42a41a96984921925a02691967a545c9.png";
-import imgPattern10CodoSuperiorDerSmall from "figma:asset/3d59dae8b8a7432cd1fa572d8a29071cb35230e6.png";
-import imgPattern10CodoInferiorIzqSmall from "figma:asset/c8b2a1c01ee685e80062eac835eb6334714a7ec7.png";
-import imgPattern10CodoInferiorDerSmall from "figma:asset/e71f7d81dd9b143e3d3e0f5bb77a1f3732c9912e.png";
+import imgPattern10Gema from "./assets/gemas/gema-10.webp";
+import imgPattern10Horizontal from "./assets/cuerpo/patron-10-horizontal.webp";
+import imgPattern10Vertical from "./assets/cuerpo/patron-10-vertical.webp";
+import imgPattern10CodoSuperiorIzq from "./assets/cuerpo/patron-10-codo-superior-izq.webp";
+import imgPattern10CodoSuperiorDer from "./assets/cuerpo/patron-10-codo-superior-der.webp";
+import imgPattern10CodoInferiorIzq from "./assets/cuerpo/patron-10-codo-inferior-izq.webp";
+import imgPattern10CodoInferiorDer from "./assets/cuerpo/patron-10-codo-inferior-der.webp";
+import imgPattern10VerticalSmall from "./assets/cuerpo/patron-10-vertical-chica.webp";
+import imgPattern10HorizontalSmall from "./assets/cuerpo/patron-10-horizontal-chica.webp";
+import imgPattern10CodoSuperiorIzqSmall from "./assets/cuerpo/patron-10-codo-superior-izq-chica.webp";
+import imgPattern10CodoSuperiorDerSmall from "./assets/cuerpo/patron-10-codo-superior-der-chica.webp";
+import imgPattern10CodoInferiorIzqSmall from "./assets/cuerpo/patron-10-codo-inferior-izq-chica.webp";
+import imgPattern10CodoInferiorDerSmall from "./assets/cuerpo/patron-10-codo-inferior-der-chica.webp";
 
 // Body patterns - Pattern 10 AGRANDADO (cookie effect)
-import imgPattern10VerticalLarge from "figma:asset/211436c8c1d5c3f5ff2e42512b7178efcd13ca78.png";
-import imgPattern10HorizontalLarge from "figma:asset/c448b03bdcdea524d86af129ff0ac6c8d68ff7a6.png";
-import imgPattern10CodoSuperiorIzqLarge from "figma:asset/ab65f8abb1c18869c15ff0f69671f581063f8db3.png";
-import imgPattern10CodoSuperiorDerLarge from "figma:asset/f76c0492adbce844873b6decf047268ff49e55ab.png";
-import imgPattern10CodoInferiorIzqLarge from "figma:asset/56e7b25c175ef5fb11e788b07f5961813f6571ad.png";
-import imgPattern10CodoInferiorDerLarge from "figma:asset/cfdc7251fa15e496add6118f704dee669a0ac7c7.png";
+import imgPattern10VerticalLarge from "./assets/cuerpo/patron-10-vertical-grande.webp";
+import imgPattern10HorizontalLarge from "./assets/cuerpo/patron-10-horizontal-grande.webp";
+import imgPattern10CodoSuperiorIzqLarge from "./assets/cuerpo/patron-10-codo-superior-izq-grande.webp";
+import imgPattern10CodoSuperiorDerLarge from "./assets/cuerpo/patron-10-codo-superior-der-grande.webp";
+import imgPattern10CodoInferiorIzqLarge from "./assets/cuerpo/patron-10-codo-inferior-izq-grande.webp";
+import imgPattern10CodoInferiorDerLarge from "./assets/cuerpo/patron-10-codo-inferior-der-grande.webp";
 
 // Body patterns - Pattern 11
-import imgPattern11Gema from "figma:asset/cb81bea39db51eeefd5ed621b0978f928f2420e6.png";
-import imgPattern11Horizontal from "figma:asset/56bfdee8d5b31776b5ac18ecd6915c5b23154c5b.png";
-import imgPattern11Vertical from "figma:asset/d50468391af0426b15bb71e793814b80eefebcdc.png";
-import imgPattern11CodoSuperiorIzq from "figma:asset/9c6f3b61001d7e2bf06c83fcdd112e409d0591a8.png";
-import imgPattern11CodoSuperiorDer from "figma:asset/f997405d0a5b688437f0e1fb0ae9577917a6a6b8.png";
-import imgPattern11CodoInferiorIzq from "figma:asset/69b463f9c0bcac101eb7d128ae21031d3c32a8e6.png";
-import imgPattern11CodoInferiorDer from "figma:asset/76f9124d98246e50e80c304b62a54a9b5f040953.png";
-import imgPattern11VerticalSmall from "figma:asset/0c276cd9d7c580f5d09e1cb519ca1c0ad8729e63.png";
-import imgPattern11HorizontalSmall from "figma:asset/5f79594508bf675a8d03689084de73679f454106.png";
-import imgPattern11CodoSuperiorIzqSmall from "figma:asset/3f8501ed81f3bf43695628886dfa1cb6349b575b.png";
-import imgPattern11CodoSuperiorDerSmall from "figma:asset/d3d21b7699bb51eede347f1e75e0a1bdfd085c28.png";
-import imgPattern11CodoInferiorIzqSmall from "figma:asset/e38e34576d8a907a3a885dae40a4d5e30559d5bb.png";
-import imgPattern11CodoInferiorDerSmall from "figma:asset/899a8237ba48fb534975a0297e62ee10c0b5d52d.png";
+import imgPattern11Gema from "./assets/gemas/gema-11.webp";
+import imgPattern11Horizontal from "./assets/cuerpo/patron-11-horizontal.webp";
+import imgPattern11Vertical from "./assets/cuerpo/patron-11-vertical.webp";
+import imgPattern11CodoSuperiorIzq from "./assets/cuerpo/patron-11-codo-superior-izq.webp";
+import imgPattern11CodoSuperiorDer from "./assets/cuerpo/patron-11-codo-superior-der.webp";
+import imgPattern11CodoInferiorIzq from "./assets/cuerpo/patron-11-codo-inferior-izq.webp";
+import imgPattern11CodoInferiorDer from "./assets/cuerpo/patron-11-codo-inferior-der.webp";
+import imgPattern11VerticalSmall from "./assets/cuerpo/patron-11-vertical-chica.webp";
+import imgPattern11HorizontalSmall from "./assets/cuerpo/patron-11-horizontal-chica.webp";
+import imgPattern11CodoSuperiorIzqSmall from "./assets/cuerpo/patron-11-codo-superior-izq-chica.webp";
+import imgPattern11CodoSuperiorDerSmall from "./assets/cuerpo/patron-11-codo-superior-der-chica.webp";
+import imgPattern11CodoInferiorIzqSmall from "./assets/cuerpo/patron-11-codo-inferior-izq-chica.webp";
+import imgPattern11CodoInferiorDerSmall from "./assets/cuerpo/patron-11-codo-inferior-der-chica.webp";
 
 // Body patterns - Pattern 11 AGRANDADO (cookie effect)
-import imgPattern11VerticalLarge from "figma:asset/36f9e05bb6df341ab9fc5ffa2ed0e623a0804eb0.png";
-import imgPattern11HorizontalLarge from "figma:asset/fc0da95dc9e6b8c4d615190481337aae60731bf6.png";
-import imgPattern11CodoSuperiorIzqLarge from "figma:asset/21ac69a828e4e4d132026e1df8f1cf303ac15ce8.png";
-import imgPattern11CodoSuperiorDerLarge from "figma:asset/a4144e93ea84ac0bcd67ae4462acd72a15c53ee8.png";
+import imgPattern11VerticalLarge from "./assets/cuerpo/patron-11-vertical-grande.webp";
+import imgPattern11HorizontalLarge from "./assets/cuerpo/patron-11-horizontal-grande.webp";
+import imgPattern11CodoSuperiorIzqLarge from "./assets/cuerpo/patron-11-codo-superior-izq-grande.webp";
+import imgPattern11CodoSuperiorDerLarge from "./assets/cuerpo/patron-11-codo-superior-der-grande.webp";
 
 // Body patterns - Pattern 11 AGRANDADO (cookie effect)
-import imgPattern11CodoInferiorIzqLarge from "figma:asset/9054735cb4808caf01994679251aa0a57f96aa76.png";
-import imgPattern11CodoInferiorDerLarge from "figma:asset/13a9c9a96f480cb24c126ebfb423103880b2fb29.png";
+import imgPattern11CodoInferiorIzqLarge from "./assets/cuerpo/patron-11-codo-inferior-izq-grande.webp";
+import imgPattern11CodoInferiorDerLarge from "./assets/cuerpo/patron-11-codo-inferior-der-grande.webp";
 
 // Body patterns - Pattern 12
-import imgPattern12Gema from "figma:asset/60d34d01324935f84f455d4bf8f7c7bedc94c69f.png";
-import imgPattern12Horizontal from "figma:asset/bd60640cb0873fc519d31342bda6a1913a5729bc.png";
-import imgPattern12Vertical from "figma:asset/cba733a1cd954fdc2c8194d85e43a55a2eaab79d.png";
-import imgPattern12CodoSuperiorIzq from "figma:asset/f22829f4a3b442511ea193bd8a75f675107d5af7.png";
-import imgPattern12CodoSuperiorDer from "figma:asset/a617cccc73381d17e97d42bcc130b063905c62f4.png";
-import imgPattern12CodoInferiorIzq from "figma:asset/cb3d60c553d42508e2e4e336c13ff903a4310e7c.png";
-import imgPattern12CodoInferiorDer from "figma:asset/f2a08d27943a0cf116422a2af2c6ee895dfea5af.png";
-import imgPattern12VerticalSmall from "figma:asset/632c6f36c65e81bda5b90e8b5952c37ac94249b3.png";
-import imgPattern12HorizontalSmall from "figma:asset/4510442656a65c6ce4c935eadd56406d7de1e541.png";
-import imgPattern12CodoSuperiorIzqSmall from "figma:asset/d7c7be3f489b2ee0746cb3f81aebbc1680c2bd7e.png";
-import imgPattern12CodoSuperiorDerSmall from "figma:asset/b36fd2f469f52a6571324633525fa526679020f6.png";
-import imgPattern12CodoInferiorIzqSmall from "figma:asset/6d78b42daf236196a76b5e5c3b8cc212cb7db443.png";
-import imgPattern12CodoInferiorDerSmall from "figma:asset/d0b79634485957facffa798a20dac2300911727e.png";
+import imgPattern12Gema from "./assets/gemas/gema-12.webp";
+import imgPattern12Horizontal from "./assets/cuerpo/patron-12-horizontal.webp";
+import imgPattern12Vertical from "./assets/cuerpo/patron-12-vertical.webp";
+import imgPattern12CodoSuperiorIzq from "./assets/cuerpo/patron-12-codo-superior-izq.webp";
+import imgPattern12CodoSuperiorDer from "./assets/cuerpo/patron-12-codo-superior-der.webp";
+import imgPattern12CodoInferiorIzq from "./assets/cuerpo/patron-12-codo-inferior-izq.webp";
+import imgPattern12CodoInferiorDer from "./assets/cuerpo/patron-12-codo-inferior-der.webp";
+import imgPattern12VerticalSmall from "./assets/cuerpo/patron-12-vertical-chica.webp";
+import imgPattern12HorizontalSmall from "./assets/cuerpo/patron-12-horizontal-chica.webp";
+import imgPattern12CodoSuperiorIzqSmall from "./assets/cuerpo/patron-12-codo-superior-izq-chica.webp";
+import imgPattern12CodoSuperiorDerSmall from "./assets/cuerpo/patron-12-codo-superior-der-chica.webp";
+import imgPattern12CodoInferiorIzqSmall from "./assets/cuerpo/patron-12-codo-inferior-izq-chica.webp";
+import imgPattern12CodoInferiorDerSmall from "./assets/cuerpo/patron-12-codo-inferior-der-chica.webp";
 
 // Body patterns - Pattern 12 AGRANDADO (cookie effect)
-import imgPattern12VerticalLarge from "figma:asset/9145584ff38f417e35e9fdd5f09e41682e703868.png";
-import imgPattern12HorizontalLarge from "figma:asset/c0a24c785cd1d3ed911e9955cf692b86500c0dea.png";
-import imgPattern12CodoSuperiorIzqLarge from "figma:asset/458600e8e8af82b9460a2dbde4c6b64277926545.png";
-import imgPattern12CodoSuperiorDerLarge from "figma:asset/413816aa156a849f0ca7355c4f09d5e364090922.png";
-import imgPattern12CodoInferiorIzqLarge from "figma:asset/7e45ab696b6265bf7b879838c57b6c781b87ba93.png";
-import imgPattern12CodoInferiorDerLarge from "figma:asset/98af9794e908c8ae835921d88bfb0c36b59450a3.png";
+import imgPattern12VerticalLarge from "./assets/cuerpo/patron-12-vertical-grande.webp";
+import imgPattern12HorizontalLarge from "./assets/cuerpo/patron-12-horizontal-grande.webp";
+import imgPattern12CodoSuperiorIzqLarge from "./assets/cuerpo/patron-12-codo-superior-izq-grande.webp";
+import imgPattern12CodoSuperiorDerLarge from "./assets/cuerpo/patron-12-codo-superior-der-grande.webp";
+import imgPattern12CodoInferiorIzqLarge from "./assets/cuerpo/patron-12-codo-inferior-izq-grande.webp";
+import imgPattern12CodoInferiorDerLarge from "./assets/cuerpo/patron-12-codo-inferior-der-grande.webp";
 
 // Body patterns - Pattern 13 (gema única de 1000 puntos)
-import imgPattern13Gema from "figma:asset/8272cfff58dbdd2216e7c0e73f312f801a062fdc.png";
-import imgPattern13Horizontal from "figma:asset/77d398c037b249b8cfb26972fa21bd49250042da.png";
-import imgPattern13Vertical from "figma:asset/03e466114e68af2da0f7a414221922dd6b70f776.png";
-import imgPattern13CodoSuperiorIzq from "figma:asset/2b830ecded3fdc41cba3aa3beb8bf04ec9d890c2.png";
-import imgPattern13CodoSuperiorDer from "figma:asset/ba93efd6d20aad5e8bdf9bdfbb6abba30d74c0db.png";
-import imgPattern13CodoInferiorIzq from "figma:asset/cfae7031f5c84268778e774a8f39f899009203ad.png";
-import imgPattern13CodoInferiorDer from "figma:asset/bd67ec35547e8cf1fbee206e15df96a8bcf1a42c.png";
-import imgPattern13VerticalSmall from "figma:asset/936da9935921161969e4722479f404186b5c8513.png";
-import imgPattern13HorizontalSmall from "figma:asset/5c592ac89288ed92587c82a0f3e23db01f6d4d45.png";
-import imgPattern13CodoSuperiorIzqSmall from "figma:asset/9cca28e3c617bf232d39ae62d348531f7b37c130.png";
-import imgPattern13CodoSuperiorDerSmall from "figma:asset/3da8050ae9ada5c2aa7f2b722a2b8d67d2a9c0f5.png";
-import imgPattern13CodoInferiorIzqSmall from "figma:asset/dbc0cfa4ebb5d43eee9531f6184275034a32abb9.png";
-import imgPattern13CodoInferiorDerSmall from "figma:asset/e4d8c40a632b67fc08fee466e02e6c167dcaeabe.png";
+import imgPattern13Gema from "./assets/gemas/gema-13.webp";
+import imgPattern13Horizontal from "./assets/cuerpo/patron-13-horizontal.webp";
+import imgPattern13Vertical from "./assets/cuerpo/patron-13-vertical.webp";
+import imgPattern13CodoSuperiorIzq from "./assets/cuerpo/patron-13-codo-superior-izq.webp";
+import imgPattern13CodoSuperiorDer from "./assets/cuerpo/patron-13-codo-superior-der.webp";
+import imgPattern13CodoInferiorIzq from "./assets/cuerpo/patron-13-codo-inferior-izq.webp";
+import imgPattern13CodoInferiorDer from "./assets/cuerpo/patron-13-codo-inferior-der.webp";
+import imgPattern13VerticalSmall from "./assets/cuerpo/patron-13-vertical-chica.webp";
+import imgPattern13HorizontalSmall from "./assets/cuerpo/patron-13-horizontal-chica.webp";
+import imgPattern13CodoSuperiorIzqSmall from "./assets/cuerpo/patron-13-codo-superior-izq-chica.webp";
+import imgPattern13CodoSuperiorDerSmall from "./assets/cuerpo/patron-13-codo-superior-der-chica.webp";
+import imgPattern13CodoInferiorIzqSmall from "./assets/cuerpo/patron-13-codo-inferior-izq-chica.webp";
+import imgPattern13CodoInferiorDerSmall from "./assets/cuerpo/patron-13-codo-inferior-der-chica.webp";
 
 // Body patterns - Pattern 13 AGRANDADO (cookie effect)
-import imgPattern13VerticalLarge from "figma:asset/b442153beaf73a00e3e681604bc46e30503f1745.png";
-import imgPattern13HorizontalLarge from "figma:asset/ab70bb2ed75980b13585dcc4378846448f9887d9.png";
-import imgPattern13CodoSuperiorIzqLarge from "figma:asset/ab87c48f1089d99ff19bb4860662793fd96fe234.png";
-import imgPattern13CodoSuperiorDerLarge from "figma:asset/357d81774b086ff011241d36c715708b2c92b2b8.png";
-import imgPattern13CodoInferiorIzqLarge from "figma:asset/c633c6245d392f5b7519a3a5e1fc016829519f06.png";
-import imgPattern13CodoInferiorDerLarge from "figma:asset/a9e8ac5a7a2518cb9f7327bb29a0fc0085602c2f.png";
+import imgPattern13VerticalLarge from "./assets/cuerpo/patron-13-vertical-grande.webp";
+import imgPattern13HorizontalLarge from "./assets/cuerpo/patron-13-horizontal-grande.webp";
+import imgPattern13CodoSuperiorIzqLarge from "./assets/cuerpo/patron-13-codo-superior-izq-grande.webp";
+import imgPattern13CodoSuperiorDerLarge from "./assets/cuerpo/patron-13-codo-superior-der-grande.webp";
+import imgPattern13CodoInferiorIzqLarge from "./assets/cuerpo/patron-13-codo-inferior-izq-grande.webp";
+import imgPattern13CodoInferiorDerLarge from "./assets/cuerpo/patron-13-codo-inferior-der-grande.webp";
 
 // Modal imports
-import imgVida from "figma:asset/bf54a6b9017dd3f234a135bdd258525c98448591.png";
-import imgEstrella from "figma:asset/ae1be33e0a50de08d261571ccc6089c61fecb800.png";
-import imgLogoVibora from "figma:asset/97a0d6f3d3836e0146eb5c78ea93c62980267449.png";
-import imgExplosivo from "figma:asset/e517bcc721bebcf17a0cf246ae7e16760231af9d.png";
-import imgBrillos from "figma:asset/14255001134d2258fe60fd054c0841ac4bda8edc.png";
-import imgReloj from "figma:asset/dffbdab3531d239ea02e1d2a651fa61484f0cfde.png";
-import imgBotella from "figma:asset/73a4514b8698fbcfda336cfcef7d087af1f452d0.png";
-import imgGalleta from "figma:asset/bb9e302d7e1871d9a11c6d80688aabc4a9966410.png";
-import imgSerpienteGameOver from "figma:asset/bbbc3f023a3575a7513d42af028de10cae05fa05.png";
-import imgCactus from "figma:asset/fe38f3b1b0fc196aacc2870cda3359b693751ecb.png";
-import imgHole from "figma:asset/0dfcfc3e93b6d38fd8503fb89c8c0c8cfb34333b.png";
+import imgVida from "./assets/interfaz/vida.webp";
+import imgEstrella from "./assets/poderes/estrella.webp";
+import imgLogoVibora from "./assets/logo.webp";
+import imgExplosivo from "./assets/poderes/bomba.webp";
+import imgBrillos from "./assets/efectos/brillos.webp";
+import imgReloj from "./assets/poderes/reloj.webp";
+import imgBotella from "./assets/poderes/botella.webp";
+import imgGalleta from "./assets/poderes/galleta.webp";
+import imgSerpienteGameOver from "./assets/fin/vibora-perdiste.webp";
+import imgCactus from "./assets/obstaculos/cactus.webp";
+import imgHole from "./assets/obstaculos/pozo.webp";
 import { pantallaCompletaAlJugar } from '../../_shared/pantalla-completa';
 
 // Array of all images to preload

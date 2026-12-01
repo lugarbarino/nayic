@@ -72,14 +72,14 @@ Sitio de mini juegos en **nayic.com.ar**: una landing y 6 juegos, todos en este 
 - **Pantalla completa al jugar**: `games/_shared/pantalla-completa.ts` → `pantallaCompletaAlJugar()` se llama en el botón de empezar de cada juego (Gato con `{ horizontal: true }`, que además traba la orientación). Solo en pantallas táctiles; en iPhone/Safari no es posible (se usa la app web).
 
 ## Juegos y Figma Make (cosas raras)
-- Los imports `figma:asset/<hash>.png` ya solo quedan en La Viborita (los resuelve con alias en su `vite.config.ts`, apuntando a `src/assets-webp/`). El plugin `games/_shared/figma-assets.js` se borró (dic 2026): ningún juego limpio lo usa.
+- Ya no queda ningún import `figma:asset` en el repo (dic 2026): todos los juegos están limpios.
 - **Imágenes faltantes**: el export de Figma Make no trajo 4 imágenes de Gato (pantalla de precarga) y 38 de Juego de memoria (pantalla de carga con hexágonos). El plugin las reemplaza por un píxel transparente y avisa en el build. Para recuperarlas hay que re-exportar esos juegos desde Figma Make (*Download code*) o conseguir las imágenes. Hasta entonces la pantalla de carga de memoria se ve incompleta.
 - Memoria y Viborita traían `outDir: 'build'`; el script fuerza `--outDir dist`.
 - No subir `node_modules`, `dist` ni `build` (están en `.gitignore`).
 - Los juegos pesan mucho por las imágenes (viborita ~228 MB, memoria ~181 MB). Ningún archivo pasa los 100 MB de GitHub.
 
 ## Pendientes
-1. Optimizar el peso de los juegos (dist: memoria ~68 MB, viborita ~51 MB, gato ~46 MB, tetris ~20 MB): convertir sus PNG a WebP. La landing ya está optimizada.
+1. ~~Optimizar el peso de los juegos~~ (hecho, dic 2026): todos en WebP; dist entre 0,7 y 7 MB por juego.
 2. Revisar el responsive/uso en móvil de cada juego (solo se revisó la landing).
 1b. ~~Traer CAOS al repo~~ (hecho y limpio). Detalle pendiente en `games/caos/CLAUDE.md`.
 1c. Limpieza de los juegos: borrar lo que Figma agrega y no se usa (~75% de los archivos, los 48 componentes de `ui/`, la mayoría de `imports/`, casi todas las dependencias), renombrar imágenes con nombres legibles y pasarlas a WebP. Después: un solo proyecto para landing + juegos, carpeta `shared/` común y plantilla para juegos nuevos.
@@ -88,8 +88,7 @@ Sitio de mini juegos en **nayic.com.ar**: una landing y 6 juegos, todos en este 
    - **Gato: hecho** (ver `games/gato/CLAUDE.md`). Estaba en blanco fuera de Figma (faltaba la altura); no le faltaban imágenes (el precargador apuntaba a versiones viejas). 47,7 MB → 4,5 MB.
    - **Memoria: hecho** (ver `games/memoria/CLAUDE.md`). Tampoco faltaban imágenes: la pantalla de carga apuntaba a versiones viejas de 40 cartas; ahora usa los mazos del juego. 71 MB → 6,2 MB.
    - **CAOS: hecho** (ver `games/caos/CLAUDE.md`). 37 MB → 2,8 MB.
-   - **Viborita (paso previo, dic 2026)**: sin limpiar todavía, pero sus imágenes ya se publican en WebP: `node scripts/viborita-webp.mjs` convierte `src/assets/*.png` → `src/assets-webp/*.webp` (máx. 1400px) y `vite.config.ts` apunta cada `figma:asset` al WebP. 52 MB → 6,6 MB. Si se agrega o cambia una imagen, volver a correrlo.
-   - Sigue: La Viborita. Ya no hace falta re-exportar nada de Figma.
+   - **La Viborita: hecho** (ver `games/viborita/CLAUDE.md`). 52 MB → 5 MB. Con esto ningún juego tiene código de Figma.
    - Ojo al buscar "versiones correctas" de una imagen: usar solo los archivos que el juego usa de verdad, nunca los `imports/` viejos sin usar (ahí hay versiones desactualizadas con el mismo nombre).
    - El script de reorganizar falla (sin mover nada) si un archivo importa algo que no está en el mapa: suelen ser imports sin usar; borrarlos y volver a correr.
    - Referencia para comparar: el juego publicado en `*.figma.site` (mientras exista), porque la versión exportada puede tener errores que Figma tapaba.
