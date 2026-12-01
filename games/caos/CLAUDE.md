@@ -26,17 +26,25 @@ Sale del canvas de Claude "CAOS" (versión D de celu, de Lucía, + la versión d
   - En Retos y Dado la carta/número y la columna de texto tienen medidas fijas, para que nada se corra al cambiar.
 - La frase de las tarjetas usa la clase `texto-libre` (en `games/_shared/botones.css`) para poder bajar de renglón.
 
+## Marcadores parecidos (Paletas)
+- Al tocar un color se muestran 3 sugerencias, una por marca: **Copic** (357 colores), **Ohuhu** (468) y **Posca** (50; sin metalizados ni glitter, que en pantalla no se parecen a la tinta).
+- Para cada marca se elige su color más parecido "a ojo" (espacio de color Lab).
+- Datos: los catálogos que juntó Lucía están en `assets-src/marcadores/*.html`. `node scripts/generar-marcadores.mjs` (desde la raíz) arma `src/marcadores.ts`. Para sumar o corregir colores: cambiar el catálogo y volver a correr el script.
+- Los hex son aproximados (salen de muestras digitales o capturas).
+
 ## Estructura
 ```
 assets-src/          originales PNG (NO se publican)
   retos/             32 cartas de retos (nombre = texto de la carta)
   numeros/           1.png … 6.png
   inicio/            paletas.png y dado.png (imágenes de las tarjetas del inicio)
+  marcadores/        catálogos de colores de Copic, Ohuhu y Posca (de ahí sale src/marcadores.ts)
   logo-caos.png
   tamanos.json
 public/              favicon.png y og.jpg
 src/
   main.tsx, App.tsx
+  marcadores.ts       colores de los marcadores (GENERADO, no editar a mano)
   components/
     CardsGame.tsx        modo Retos (lista de retos y sus textos)
     PalettesGame.tsx     modo Paletas (lista de paletas)
@@ -52,4 +60,3 @@ src/
 - Librerías: React y Tailwind (`clsx` quedó en package.json pero ya no se usa).
 
 ## Pendientes / ideas
-- Colores reales de marcadores (Copic + Ohuhu) sin cambiar la lógica: faltan los PDF de Ohuhu.

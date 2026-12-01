@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Colores Copic</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700;800&family=Archivo:wdth,wght@112,800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, precise reference for an illustrator; the colours do the talking
+   IDEA: a printed marker swatch card, the kind you fill in and pin above the desk
+   PICTURE: a full-bleed spectrum ribbon of all 358 colours, grouped by family
+   COLOUR and TYPE: white paper / near-black at night; Archivo wide for codes, Figtree for text
+   LAYOUT: title + ribbon, then sticky search & family chips, then swatch grid by family */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf8,#121110);--card:light-dark(#fff,#1c1a18);--ink:light-dark(#1b1916,#f1eee9);--mute:light-dark(#6d6760,#a39d95);--line:light-dark(#e7e3dd,#2c2925);--acc:light-dark(#1b1916,#f1eee9)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:800 clamp(34px,5vw,52px)/1.05 Archivo,Figtree,sans-serif;font-stretch:112%;margin:0 0 10px;text-wrap:balance}
+.lede{color:var(--mute);max-width:62ch;margin:0}
+.ribbon{display:flex;height:clamp(120px,22vw,220px);margin-top:28px;border-radius:14px;overflow:hidden;box-shadow:0 1px 0 var(--line),0 18px 40px -24px rgba(0,0,0,.45)}
+.ribbon a{flex:1 1 0;display:flex;cursor:pointer}
+.ribbon i{flex:1;transition:flex .25s}
+.ribbon a:hover i{flex:1}
+.rlab{display:flex;margin-top:8px;font-size:13px;color:var(--mute)}
+.rlab span{flex:1 1 0;text-align:center;overflow:hidden;white-space:nowrap;text-overflow:clip}
+.learn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
+.learn div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.learn b{font:800 22px/1.1 Archivo,sans-serif;font-stretch:112%;display:block;margin-bottom:6px}
+.learn p{margin:0;font-size:15px;color:var(--mute)}
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:12px max(5vw,16px)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+input,select{font:inherit;font-size:16px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px}
+input{flex:1 1 220px}
+input:focus,select:focus,button:focus-visible,.sw:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.chips{display:flex;gap:6px;overflow-x:auto;width:100%;padding-bottom:2px;scrollbar-width:thin}
+.chips button{flex:none;font:500 14px Figtree,sans-serif;height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:flex;align-items:center;gap:7px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips i{width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.count{color:var(--mute);font-size:14px;white-space:nowrap}
+section{margin-bottom:40px}
+h2{font:700 22px/1.2 Figtree,sans-serif;margin:0 0 14px;display:flex;align-items:baseline;gap:10px}
+h2 small{font-size:14px;color:var(--mute);font-weight:500}
+h2 code{font:800 14px Archivo,sans-serif;font-stretch:112%;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 7px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:14px}
+.sw{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0;cursor:pointer;text-align:left;color:var(--ink);font:inherit;overflow:hidden;transition:transform .15s,box-shadow .15s}
+.sw:hover{transform:translateY(-2px);box-shadow:0 10px 24px -16px rgba(0,0,0,.5)}
+.chip{aspect-ratio:1.25;display:flex;align-items:flex-end;padding:10px 12px;font:800 15px Archivo,sans-serif;font-stretch:112%;box-shadow:inset 0 -1px 0 rgba(0,0,0,.06)}
+.meta{padding:9px 12px 11px}
+.meta b{display:block;font-weight:500;font-size:14px;line-height:1.3}
+.meta span{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.empty{color:var(--mute);padding:40px 0;text-align:center}
+.note{color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding-top:16px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;transition:.2s;pointer-events:none;z-index:9}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(max-width:700px){.learn{grid-template-columns:minmax(0,1fr)}.rlab{display:none}.grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}.chip{font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>Colores Copic: los 358 tonos</h1>
+  <p class="lede">Toda la gama organizada por familia, con nombre y color de referencia. Buscá por código o nombre, filtrá por familia y tocá cualquier muestra para copiar su código.</p>
+  <div class="ribbon" id="ribbon" aria-label="Espectro de familias"></div>
+  <div class="rlab" id="rlab"></div>
+  <div class="learn">
+    <div><b>Letras = familia</b><p>B azul, BG verde azulado, BV azul violáceo, V violeta, RV rosa, R rojo, YR naranja, Y amarillo, YG amarillo verdoso, G verde, E tierra; C, N, T y W son grises.</p></div>
+    <div><b>1.er número = saturación</b><p>0 es lo más vivo y 9 lo más apagado o grisáceo. B02 es intenso; B97 tira a gris.</p></div>
+    <div><b>2.º número = claridad</b><p>0 es lo más claro y 9 lo más oscuro. Colores con el mismo primer número (B21, B23, B26…) combinan muy bien para degradados.</p></div>
+  </div>
+</div></header>
+
+<div class="bar"><div class="wrap">
+  <input id="q" type="search" placeholder="Buscar: R27, lavender, sand…" aria-label="Buscar color" autocomplete="off">
+  <select id="sort" aria-label="Orden">
+    <option value="copic">Orden de catálogo</option>
+    <option value="light">De claro a oscuro</option>
+    <option value="code">Por código</option>
+  </select>
+  <span class="count" id="count"></span>
+  <div class="chips" id="chips" role="group" aria-label="Familias"></div>
+</div></div>
+
+<main class="band"><div class="wrap">
+  <div id="out"></div>
+  <p class="note">Los colores en pantalla son una referencia aproximada, tomada de las muestras digitales; la tinta real sobre papel varía según el papel y la pantalla.</p>
+</div></main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const FAMS=[["BV", "Azul violáceo"], ["V", "Violeta"], ["RV", "Rosa y fucsia"], ["R", "Rojo"], ["YR", "Naranja"], ["Y", "Amarillo"], ["YG", "Amarillo verdoso"], ["G", "Verde"], ["BG", "Verde azulado y aguamarina"], ["B", "Azul"], ["E", "Tierra y piel"], ["C", "Gris frío"], ["N", "Gris neutro"], ["W", "Gris cálido"], ["T", "Gris tóner"], ["F", "Fluorescentes"], ["0", "Rotulador mezclador"]];
+const RAW=[
+["BV00", "Mauve Shadow", "BV", "DAC4E6"],
+["BV000", "Iridescent Mauve", "BV", "E5D4EF"],
+["BV0000", "Pale Thistle", "BV", "EEE9F1"],
+["BV01", "Viola", "BV", "B4ADE1"],
+["BV02", "Prune", "BV", "9E97DC"],
+["BV04", "Blue Berry", "BV", "4B559F"],
+["BV08", "Blue Violet", "BV", "40346C"],
+["BV11", "Soft Violet", "BV", "AEA1CD"],
+["BV13", "Hydrangea Blue", "BV", "7B82CE"],
+["BV17", "Deep Reddish Blue", "BV", "65698E"],
+["BV20", "Dull Lavender", "BV", "B2B4CE"],
+["BV23", "Grayish Lavender", "BV", "7B798D"],
+["BV25", "Grayish Violet", "BV", "605E6F"],
+["BV29", "Slate", "BV", "1E202A"],
+["BV31", "Pale Lavender", "BV", "CCC9E5"],
+["BV34", "Bluebell", "BV", "8284AF"],
+["V000", "Pale Heath", "V", "FBE5F6"],
+["V0000", "Rose Quartz", "V", "FDF5FC"],
+["V01", "Heath", "V", "EAADDB"],
+["V04", "Lilac", "V", "D26CEF"],
+["V05", "Azalea", "V", "CD6FB7"],
+["V06", "Lavender", "V", "A6519E"],
+["V09", "Violet", "V", "38186E"],
+["V12", "Pale Lilac", "V", "DFA6DD"],
+["V15", "Mallow", "V", "B280C3"],
+["V17", "Amethyst", "V", "503971"],
+["V20", "Wisteria", "V", "D8D5E0"],
+["V22", "Ash Lavender", "V", "B7B0C3"],
+["V25", "Pale Blackberry", "V", "9184A7"],
+["V28", "Eggplant", "V", "605E68"],
+["V91", "Pale Grape", "V", "E0D1DA"],
+["V93", "Early Grape", "V", "CFBDC9"],
+["V95", "Light Grape", "V", "A78B9C"],
+["V99", "Aubergine", "V", "453542"],
+["RV00", "Water Lily", "RV", "FBE5E8"],
+["RV000", "Pale Purple", "RV", "FCF1F4"],
+["RV0000", "Evening Primrose", "RV", "FDF6F7"],
+["RV02", "Sugared Almond Pink", "RV", "F6C8E1"],
+["RV04", "Shock Pink", "RV", "EC5DA6"],
+["RV06", "Cerise", "RV", "EB47BE"],
+["RV09", "Fuchsia", "RV", "A42E63"],
+["RV10", "Pale Pink", "RV", "F8D8E0"],
+["RV11", "Pink", "RV", "F4C0BE"],
+["RV13", "Tender Pink", "RV", "EF85A9"],
+["RV14", "Begonia Pink", "RV", "E94B6C"],
+["RV17", "Deep Magenta", "RV", "B53470"],
+["RV19", "Red Violet", "RV", "7C2445"],
+["RV21", "Light Pink", "RV", "F4BABE"],
+["RV23", "Pure Pink", "RV", "F2A5BC"],
+["RV25", "Dog Rose Flower", "RV", "D6648E"],
+["RV29", "Crimson", "RV", "8F222E"],
+["RV32", "Shadow Pink", "RV", "F0B4BD"],
+["RV34", "Dark Pink", "RV", "B37EDA"],
+["RV42", "Salmon Pink", "RV", "F4BBAD"],
+["RV52", "Cotton Candy", "RV", "F7D3F6"],
+["RV55", "Hollyhock", "RV", "E381C1"],
+["RV63", "Begonia", "RV", "F0B4E7"],
+["RV66", "Raspberry", "RV", "834876"],
+["RV69", "Peony", "RV", "4C1328"],
+["RV91", "Grayish Cherry", "RV", "F2E2EC"],
+["RV93", "Smoky Purple", "RV", "D7B6C6"],
+["RV95", "Baby Blossoms", "RV", "B38C9F"],
+["RV99", "Argyle Purple", "RV", "2F161F"],
+["R00", "Pinkish White", "R", "F7E3D5"],
+["R000", "Cherry White", "R", "FEF8E9"],
+["R0000", "Pink Beryl", "R", "FFFDF4"],
+["R01", "Pinkish Vanilla", "R", "FAE0C9"],
+["R02", "Rose Salmon", "R", "F4BB97"],
+["R05", "Salmon Red", "R", "E55436"],
+["R08", "Vermilion", "R", "AC3E2E"],
+["R11", "Pale Cherry Pink", "R", "F8D2C0"],
+["R12", "Light Tea Rose", "R", "F6CAA6"],
+["R14", "Light Rouge", "R", "EC6F63"],
+["R17", "Lipstick Orange", "R", "BC473C"],
+["R20", "Blush", "R", "F2BDA2"],
+["R21", "Sardonyx", "R", "F4B8A7"],
+["R22", "Light Prawn", "R", "EF8578"],
+["R24", "Prawn", "R", "CC514B"],
+["R27", "Cadmium Red", "R", "95231F"],
+["R29", "Lipstick Red", "R", "983D40"],
+["R30", "Pale Yellowish Pink", "R", "F9DAC2"],
+["R32", "Peach", "R", "F19E94"],
+["R35", "Coral", "R", "EA565E"],
+["R37", "Carmine", "R", "9F2D3A"],
+["R39", "Garnet", "R", "942C40"],
+["R43", "Bougainvillaea", "R", "ED7281"],
+["R46", "Strong Red", "R", "CD3C4F"],
+["R56", "Currant", "R", "A15361"],
+["R59", "Cardinal", "R", "782129"],
+["R81", "Rose Pink", "R", "F3C3D6"],
+["R83", "Rose Mist", "R", "E292AB"],
+["R85", "Rose Red", "R", "D2728D"],
+["R89", "Dark Red", "R", "701D22"],
+["YR00", "Powder Pink", "YR", "F7D6A9"],
+["YR000", "Silk", "YR", "FAE4C9"],
+["YR0000", "Pale Chiffon", "YR", "F7EDE0"],
+["YR01", "Peach Puff", "YR", "F7CD9A"],
+["YR02", "Light Orange", "YR", "F2A367"],
+["YR04", "Chrome Orange", "YR", "F1A148"],
+["YR07", "Cadmium Orange", "YR", "ED783B"],
+["YR09", "Chinese Orange", "YR", "DF7750"],
+["YR12", "Loquat", "YR", "F3B05D"],
+["YR14", "Caramel", "YR", "EF9647"],
+["YR15", "Pumpkin Yellow", "YR", "F2A349"],
+["YR16", "Apricot", "YR", "F0933D"],
+["YR18", "Sanguine", "YR", "BE572F"],
+["YR20", "Yellowish Shade", "YR", "F9E1A4"],
+["YR21", "Cream", "YR", "F8D37A"],
+["YR23", "Yellow Ochre", "YR", "E0A446"],
+["YR24", "Pale Sepia", "YR", "E5A142"],
+["YR27", "Tuscan Orange", "YR", "A16428"],
+["YR30", "Macadamia nut", "YR", "FFFDE1"],
+["YR31", "Light Reddish Yellow", "YR", "F9DD89"],
+["YR61", "Spring Orange", "YR", "F5C299"],
+["YR65", "Atoll", "YR", "F2AA6C"],
+["YR68", "Orange", "YR", "ED7436"],
+["YR82", "Mellow Peach", "YR", "F8D2A4"],
+["Y00", "Barium Yellow", "Y", "FFFEB7"],
+["Y000", "Pale Lemon", "Y", "FFFEDC"],
+["Y0000", "Yellow Fluorite", "Y", "FFFFE3"],
+["Y02", "Canary Yellow", "Y", "FEFC8E"],
+["Y04", "Acacia", "Y", "FFFE74"],
+["Y06", "Yellow", "Y", "FEFC87"],
+["Y08", "Acid Yellow", "Y", "F4D061"],
+["Y11", "Pale Yellow", "Y", "FEFBA2"],
+["Y13", "Lemon Yellow", "Y", "FBE673"],
+["Y15", "Cadmium Yellow", "Y", "F1CF65"],
+["Y17", "Golden Yellow", "Y", "F2AB41"],
+["Y18", "Lightning Yellow", "Y", "F6C547"],
+["Y19", "Napoli Yellow", "Y", "F3B23E"],
+["Y21", "Buttercup Yellow", "Y", "F6DB8C"],
+["Y23", "Yellowish Beige", "Y", "F3CD86"],
+["Y26", "Mustard", "Y", "B48730"],
+["Y28", "Lionet Gold", "Y", "847353"],
+["Y32", "Cashmere", "Y", "F9DBA0"],
+["Y35", "Maize", "Y", "F6D06D"],
+["Y38", "Honey", "Y", "F1A03E"],
+["YG00", "Mimosa Yellow", "YG", "E3E58A"],
+["YG0000", "Lily White", "YG", "F3F2C4"],
+["YG01", "Green Bice", "YG", "D1E771"],
+["YG03", "Yellow Green", "YG", "AEC466"],
+["YG05", "Salad", "YG", "AEE963"],
+["YG06", "Yellowish Green", "YG", "ABE971"],
+["YG07", "Acid Green", "YG", "83C453"],
+["YG09", "Lettuce Green", "YG", "5EAA45"],
+["YG11", "Mignonette", "YG", "DCFAAB"],
+["YG13", "Chartreuse", "YG", "AECD5F"],
+["YG17", "Grass Green", "YG", "7A9F47"],
+["YG21", "Anise", "YG", "FEFE88"],
+["YG23", "New Leaf", "YG", "BDD362"],
+["YG25", "Celadon Green", "YG", "A1CA53"],
+["YG41", "Pale Cobalt Green", "YG", "C6F3AE"],
+["YG45", "Cobalt Green", "YG", "81A970"],
+["YG61", "Pale Moss", "YG", "C1CF9F"],
+["YG63", "Pea Green", "YG", "98AC70"],
+["YG67", "Moss", "YG", "526C38"],
+["YG91", "Putty", "YG", "DCD1A8"],
+["YG93", "Grayish Yellow", "YG", "B5B677"],
+["YG95", "Pale Olive", "YG", "9A9341"],
+["YG97", "Spanish Olive", "YG", "686629"],
+["YG99", "Marine Green", "YG", "4B491D"],
+["G00", "Jade Green", "G", "D2FAE1"],
+["G000", "Pale Green", "G", "E7FDEF"],
+["G0000", "Crystal Opal", "G", "F3FFFA"],
+["G02", "Spectrum Green", "G", "94D992"],
+["G03", "Meadow Green", "G", "82CD7D"],
+["G05", "Emerald Green", "G", "57A352"],
+["G07", "Nile Green", "G", "53734B"],
+["G09", "Veronese Green", "G", "56A155"],
+["G12", "Sea Green", "G", "C7E2AE"],
+["G14", "Apple Green", "G", "7CBC61"],
+["G16", "Malachite", "G", "428554"],
+["G17", "Forest Green", "G", "44624F"],
+["G19", "Bright Parrot Green", "G", "478D4F"],
+["G20", "Wax White", "G", "F6FCC4"],
+["G21", "Lime Green", "G", "B6CC92"],
+["G24", "Willow", "G", "9EBD82"],
+["G28", "Ocean Green", "G", "37603C"],
+["G29", "Pine Tree Green", "G", "31583B"],
+["G40", "Dim Green", "G", "E5F7C4"],
+["G43", "Pistachio", "G", "AFC980"],
+["G46", "Mistletoe", "G", "5A7D50"],
+["G82", "Spring Dim Green", "G", "ACC37E"],
+["G85", "Verdigris", "G", "777D56"],
+["G94", "Grayish Olive", "G", "839564"],
+["G99", "Olive", "G", "555C29"],
+["BG000", "Pale Aqua", "BG", "D9F7FD"],
+["BG0000", "Snow Green", "BG", "EEFCFE"],
+["BG01", "Aqua Blue", "BG", "A2EFF7"],
+["BG02", "New Blue", "BG", "85D5ED"],
+["BG05", "Holiday Blue", "BG", "59A9BD"],
+["BG07", "Petroleum Blue", "BG", "408797"],
+["BG09", "Blue Green", "BG", "3A7A82"],
+["BG10", "Cool Shadow", "BG", "E3FDF2"],
+["BG11", "Moon White", "BG", "D9FDF0"],
+["BG13", "Mint Green", "BG", "88D5C2"],
+["BG15", "Aqua", "BG", "56A68C"],
+["BG18", "Teal Blue", "BG", "50817B"],
+["BG23", "Coral Sea", "BG", "9BDFC5"],
+["BG32", "Aqua Mint", "BG", "A5E5CE"],
+["BG34", "Horizon Green", "BG", "9ADEB9"],
+["BG45", "Nile Blue", "BG", "7EC9C3"],
+["BG49", "Duck Blue", "BG", "377B6F"],
+["BG53", "Ice Mint", "BG", "99D5DB"],
+["BG57", "Jasper", "BG", "6AA8AC"],
+["BG70", "Ocean Mist", "BG", "EBF0F0"],
+["BG72", "Ice Ocean", "BG", "A0BFC2"],
+["BG75", "Abyss Green", "BG", "507274"],
+["BG78", "Bronze", "BG", "406366"],
+["BG90", "Gray Sky", "BG", "DEE1D2"],
+["BG93", "Green Gray", "BG", "A2A686"],
+["BG96", "Bush", "BG", "60694F"],
+["BG99", "Flagstone Blue", "BG", "626347"],
+["B00", "Frost Blue", "B", "CCFAFD"],
+["B000", "Pale Porcelain Blue", "B", "E3FEFE"],
+["B0000", "Pale Celestine", "B", "F0FEFE"],
+["B01", "Mint Blue", "B", "B2EFFB"],
+["B02", "Robin's Egg Blue", "B", "488FDC"],
+["B04", "Tahitian Blue", "B", "5FB0EF"],
+["B05", "Process Blue", "B", "29609C"],
+["B06", "Peacock Blue", "B", "3B7CD1"],
+["B12", "Ice Blue", "B", "669EE5"],
+["B14", "Light Blue", "B", "68A1D8"],
+["B16", "Cyanine Blue", "B", "4686DD"],
+["B18", "Lapis Lazuli", "B", "284FBF"],
+["B21", "Baby Blue", "B", "BDDBFB"],
+["B23", "Phthalo Blue", "B", "5276BA"],
+["B24", "Sky", "B", "73A2F4"],
+["B26", "Cobalt Blue", "B", "3F68C6"],
+["B28", "Royal Blue", "B", "254DCF"],
+["B29", "Ultramarine", "B", "1D3DCA"],
+["B32", "Pale Blue", "B", "6292EB"],
+["B34", "Manganese Blue", "B", "6680B6"],
+["B37", "Antwerp Blue", "B", "2C4D89"],
+["B39", "Prussian Blue", "B", "203373"],
+["B41", "Powder Blue", "B", "CAE1F9"],
+["B45", "Smoky Blue", "B", "7C9BCF"],
+["B52", "Soft Greenish Blue", "B", "9DC2D8"],
+["B60", "Pale Blue Gray", "B", "EEECFC"],
+["B63", "Light Hydrangea", "B", "BCBFF4"],
+["B66", "Clematis", "B", "5964C6"],
+["B69", "Stratospheric Blue", "B", "2231B9"],
+["B79", "Iris", "B", "1B2499"],
+["B91", "Pale Grayish Blue", "B", "C0CFE3"],
+["B93", "Light Crockery Blue", "B", "A1BADA"],
+["B95", "Light Grayish Cobalt", "B", "86A1CA"],
+["B97", "Night Blue", "B", "48628C"],
+["B99", "Agate", "B", "354363"],
+["E00", "Cotton Pearl", "E", "FBE9DA"],
+["E000", "Pale Fruit Pink", "E", "FCEFE0"],
+["E0000", "Floral White", "E", "FEFBF2"],
+["E01", "Pink Flamingo", "E", "F9D9B9"],
+["E02", "Fruit Pink", "E", "F1B280"],
+["E04", "Lipstick Rose", "E", "835B59"],
+["E07", "Light Mahogany", "E", "87413C"],
+["E08", "Brown", "E", "9C4C31"],
+["E09", "Burnt Sienna", "E", "8A4428"],
+["E11", "Barley Beige", "E", "E3B796"],
+["E13", "Desert Sand", "E", "CA9B74"],
+["E15", "Earthenware", "E", "96654F"],
+["E17", "Reddish Brass", "E", "8E5139"],
+["E18", "Copper", "E", "5E2D20"],
+["E19", "Redwood", "E", "74321D"],
+["E21", "Soft Sun", "E", "E9BA86"],
+["E23", "Hazelnut", "E", "B17957"],
+["E25", "Caribe Cocoa", "E", "9A6851"],
+["E27", "Milk Chocolate", "E", "87543E"],
+["E29", "Burnt Umber", "E", "6E3424"],
+["E30", "Bisque", "E", "FBE9C3"],
+["E31", "Brick Beige", "E", "E8C798"],
+["E33", "Sand", "E", "D9A174"],
+["E34", "Toast", "E", "D39C6D"],
+["E35", "Chamois", "E", "BF8A57"],
+["E37", "Sepia", "E", "7D4F26"],
+["E39", "Leather", "E", "8C5323"],
+["E40", "Brick White", "E", "F2E8D8"],
+["E41", "Pearl White", "E", "F6E3BF"],
+["E42", "Sand White", "E", "E9D5B3"],
+["E43", "Dull Ivory", "E", "BAA07A"],
+["E44", "Clay", "E", "846748"],
+["E47", "Dark Brown", "E", "6B4C39"],
+["E49", "Dark Bark", "E", "38271D"],
+["E50", "Egg Shell", "E", "F8E6C9"],
+["E51", "Milky White", "E", "FBE7C9"],
+["E53", "Raw Silk", "E", "F0C392"],
+["E55", "Light Camel", "E", "CAA872"],
+["E57", "Light Walnut", "E", "755334"],
+["E59", "Walnut", "E", "563D25"],
+["E70", "Ash Rose", "E", "D8C5BF"],
+["E71", "Champagne", "E", "A88C84"],
+["E74", "Cocoa Brown", "E", "8C6F69"],
+["E77", "Maroon", "E", "5C3F38"],
+["E79", "Cashew", "E", "422B26"],
+["E81", "Ivory", "E", "E6DFBB"],
+["E84", "Khaki", "E", "AC9C69"],
+["E87", "Fig", "E", "645631"],
+["E89", "Pecan", "E", "483C21"],
+["E93", "Tea Rose", "E", "F5BEA6"],
+["E95", "Tea Orange", "E", "F5C096"],
+["E97", "Deep Orange", "E", "EF9465"],
+["E99", "Baked Clay", "E", "9B6230"],
+["C0", "Cool Gray No.0", "C", "F3F7FB"],
+["C00", "Cool Gray No.00", "C", "FCFDFF"],
+["C1", "Cool Gray No.1", "C", "E3EAF2"],
+["C10", "Cool Gray No.10", "C", "231F28"],
+["C2", "Cool Gray No.2", "C", "D5DEE6"],
+["C3", "Cool Gray No.3", "C", "B2BCC7"],
+["C4", "Cool Gray No.4", "C", "97A0AD"],
+["C5", "Cool Gray No.5", "C", "7F8892"],
+["C6", "Cool Gray No.6", "C", "636A75"],
+["C7", "Cool Gray No.7", "C", "4B525B"],
+["C8", "Cool Gray No.8", "C", "353B41"],
+["C9", "Cool Gray No.9", "C", "2B2A34"],
+["100", "Black", "N", "26221D"],
+["110", "Special Black", "N", "1E191A"],
+["N0", "Neutral Gray No.0", "N", "E9ECEE"],
+["N1", "Neutral Gray No.1", "N", "DCDCDC"],
+["N10", "Neutral Gray No.10", "N", "19191A"],
+["N2", "Neutral Gray No.2", "N", "AFB1B7"],
+["N3", "Neutral Gray No.3", "N", "9A9EA3"],
+["N4", "Neutral Gray No.4", "N", "797D82"],
+["N5", "Neutral Gray No.5", "N", "5D6063"],
+["N6", "Neutral Gray No.6", "N", "44464C"],
+["N7", "Neutral Gray No.7", "N", "2B2E32"],
+["N8", "Neutral Gray No.8", "N", "27272C"],
+["N9", "Neutral Gray No.9", "N", "212323"],
+["W0", "Warm Gray No.0", "W", "EFEAE1"],
+["W00", "Warm Gray No.00", "W", "F0F0EB"],
+["W1", "Warm Gray No.1", "W", "E3DED3"],
+["W10", "Warm Gray No.10", "W", "302D27"],
+["W2", "Warm Gray No.2", "W", "CFC7BA"],
+["W3", "Warm Gray No.3", "W", "B9AFA1"],
+["W4", "Warm Gray No.4", "W", "A99F92"],
+["W5", "Warm Gray No.5", "W", "877B6D"],
+["W6", "Warm Gray No.6", "W", "756A5E"],
+["W7", "Warm Gray No.7", "W", "463F36"],
+["W8", "Warm Gray No.8", "W", "413B33"],
+["W9", "Warm Gray No.9", "W", "322D27"],
+["T0", "Toner Gray No.0", "T", "E3E5E4"],
+["T1", "Toner Gray No.1", "T", "CDCDCC"],
+["T10", "Toner Gray No.10", "T", "201D21"],
+["T2", "Toner Gray No.2", "T", "B5B5B2"],
+["T3", "Toner Gray No.3", "T", "999A97"],
+["T4", "Toner Gray No.4", "T", "767875"],
+["T5", "Toner Gray No.5", "T", "6A6D68"],
+["T6", "Toner Gray No.6", "T", "515653"],
+["T7", "Toner Gray No.7", "T", "383E3B"],
+["T8", "Toner Gray No.8", "T", "2C3330"],
+["T9", "Toner Gray No.9", "T", "27292C"],
+["FB", "Fluorescent Blue", "F", "4B7AF2"],
+["FBG", "Fluorescent Blue Green", "F", "7EC6E6"],
+["FG", "Fluorescent Green", "F", "70B554"],
+["FRV", "Fluorescent Pink", "F", "F090D0"],
+["FV", "Fluorescent Violet", "F", "6647D8"],
+["FY", "Fluorescent Yellow", "F", "FAE489"],
+["FYG", "Fluorescent Yellow Green", "F", "F5FF92"],
+["FYR", "Fluorescent Orange", "F", "F6C582"],
+["0", "Colorless Blender", "0", "FFFFFF"]
+];
+const C=RAW.map(([code,name,fam,hex],i)=>{
+  const r=parseInt(hex.slice(0,2),16),g=parseInt(hex.slice(2,4),16),b=parseInt(hex.slice(4,6),16);
+  const L=(0.2126*r+0.7152*g+0.0722*b)/255;
+  return {code,name,fam,hex:'#'+hex,L,i};
+});
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const famName=Object.fromEntries(FAMS);
+const famSwatch=f=>{const xs=C.filter(c=>c.fam===f);return xs[Math.floor(xs.length/2)].hex};
+let fam='all';
+try{fam=localStorage.getItem('copic-fam')||'all'}catch(e){}
+if(fam!=='all'&&!famName[fam])fam='all';
+
+const rib=document.getElementById('ribbon'),rlab=document.getElementById('rlab');
+const ribFams=FAMS.filter(([f])=>f!=='0');
+rib.innerHTML=ribFams.map(([f,n])=>{
+  const xs=C.filter(c=>c.fam===f).slice().sort((a,b)=>b.L-a.L);
+  return `<a data-f="${esc(f)}" title="${esc(n)}" style="flex-grow:${xs.length}">${xs.map(c=>`<i style="background:${c.hex}"></i>`).join('')}</a>`;
+}).join('');
+rlab.innerHTML=ribFams.map(([f])=>`<span style="flex-grow:${C.filter(c=>c.fam===f).length}">${esc(f)}</span>`).join('');
+rib.addEventListener('click',e=>{const a=e.target.closest('a');if(a){setFam(a.dataset.f);document.querySelector('.bar').scrollIntoView({behavior:'smooth'})}});
+
+const chips=document.getElementById('chips');
+chips.innerHTML=`<button data-f="all">Todas <span class="count">${C.length}</span></button>`+
+  FAMS.map(([f,n])=>`<button data-f="${esc(f)}"><i style="background:${famSwatch(f)}"></i>${esc(n)}</button>`).join('');
+chips.addEventListener('click',e=>{const b=e.target.closest('button');if(b)setFam(b.dataset.f)});
+function setFam(f){fam=f;try{localStorage.setItem('copic-fam',f)}catch(e){}render()}
+
+const q=document.getElementById('q'),sortSel=document.getElementById('sort'),out=document.getElementById('out'),count=document.getElementById('count');
+q.addEventListener('input',render);sortSel.addEventListener('change',render);
+
+const natural=(a,b)=>a.code.localeCompare(b.code,'en',{numeric:true});
+function card(c){
+  const fg=c.L>0.62?'rgba(0,0,0,.78)':'rgba(255,255,255,.92)';
+  return `<button class="sw" data-code="${esc(c.code)}" data-hex="${c.hex}" aria-label="${esc(c.code)} ${esc(c.name)}, copiar">
+    <div class="chip" style="background:${c.hex};color:${fg}">${esc(c.code)}</div>
+    <div class="meta"><b>${esc(c.name)}</b><span>${c.hex}</span></div></button>`;
+}
+function render(){
+  for(const b of chips.children)b.setAttribute('aria-pressed',b.dataset.f===fam);
+  const t=q.value.trim().toLowerCase();
+  let xs=C.filter(c=>(fam==='all'||c.fam===fam)&&(!t||c.code.toLowerCase().includes(t)||c.name.toLowerCase().includes(t)||c.hex.toLowerCase().includes(t)));
+  const s=sortSel.value;
+  const sorter=s==='light'?(a,b)=>b.L-a.L:s==='code'?natural:(a,b)=>a.i-b.i;
+  count.textContent=xs.length===1?'1 color':xs.length+' colores';
+  if(!xs.length){out.innerHTML=`<p class="empty">Ningún color coincide con “${esc(q.value)}”.</p>`;return}
+  out.innerHTML=FAMS.map(([f,n])=>{
+    const g=xs.filter(c=>c.fam===f).sort(sorter);
+    if(!g.length)return '';
+    return `<section><h2><code>${esc(f)}</code>${esc(n)} <small>${g.length} ${g.length===1?'color':'colores'}</small></h2><div class="grid">${g.map(card).join('')}</div></section>`;
+  }).join('');
+}
+const toast=document.getElementById('toast');let tt;
+out.addEventListener('click',async e=>{
+  const b=e.target.closest('.sw');if(!b)return;
+  const txt=b.dataset.code+' '+b.dataset.hex;
+  let ok=true;try{await navigator.clipboard.writeText(txt)}catch(err){ok=false}
+  toast.textContent=ok?`Copiado: ${txt}`:txt;
+  toast.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('on'),1600);
+});
+render();
+}
+</script>
+</body>
+</html>

@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 
 const FRANJAS = 8; // las paletas tienen 4 u 8 colores
 import { PantallaModo, BotonOtra, type Modo } from './PantallaModo';
+import { MARCADORES, type Marca } from '../marcadores';
 
 type Palette = {
   name: string;
@@ -339,321 +340,33 @@ const palettes: Palette[] = [
   }
 ];
 
-// Base de datos de marcadores con sus colores
-const markerDatabase: { [key: string]: MarkerMatch[] } = {
-  // Rojos
-  '#E63946': [
-    { brand: 'Copic', code: 'R29', name: 'Lipstick Red', hex: '#E63946' },
-    { brand: 'Ohuhu', code: 'R27', name: 'Cadmium Red', hex: '#E63B48' },
-    { brand: 'Prismacolor', code: 'PM22', name: 'Poppy Red', hex: '#E43C40' }
-  ],
-  '#FF006E': [
-    { brand: 'Copic', code: 'RV09', name: 'Fuchsia', hex: '#FF006E' },
-    { brand: 'Ohuhu', code: 'RV17', name: 'Deep Magenta', hex: '#FF0075' },
-    { brand: 'Winsor & Newton', code: 'M246', name: 'Magenta', hex: '#FF0066' }
-  ],
-  '#C44569': [
-    { brand: 'Copic', code: 'R85', name: 'Rose Red', hex: '#C44569' },
-    { brand: 'Ohuhu', code: 'R46', name: 'Strong Red', hex: '#C34667' },
-    { brand: 'Prismacolor', code: 'PM23', name: 'Crimson Red', hex: '#C24569' }
-  ],
-  // Naranjas
-  '#FF8C42': [
-    { brand: 'Copic', code: 'YR07', name: 'Cadmium Orange', hex: '#FF8C42' },
-    { brand: 'Ohuhu', code: 'YR09', name: 'Chinese Orange', hex: '#FF8A40' },
-    { brand: 'Prismacolor', code: 'PM51', name: 'Pumpkin Orange', hex: '#FF8D44' }
-  ],
-  '#F7931E': [
-    { brand: 'Copic', code: 'YR04', name: 'Chrome Orange', hex: '#F7931E' },
-    { brand: 'Ohuhu', code: 'O6', name: 'Orange', hex: '#F79220' },
-    { brand: 'Tombow', code: 'N25', name: 'Orange', hex: '#F89422' }
-  ],
-  '#FFA500': [
-    { brand: 'Copic', code: 'YR15', name: 'Pumpkin Yellow', hex: '#FFA500' },
-    { brand: 'Ohuhu', code: 'O7', name: 'Amber', hex: '#FFA600' },
-    { brand: 'Prismacolor', code: 'PM52', name: 'Golden Yellow', hex: '#FFA400' }
-  ],
-  '#FF8500': [
-    { brand: 'Copic', code: 'YR09', name: 'Chinese Orange', hex: '#FF8500' },
-    { brand: 'Ohuhu', code: 'YR07', name: 'Cadmium Orange', hex: '#FF8600' },
-    { brand: 'Prismacolor', code: 'PM53', name: 'Sunset Orange', hex: '#FF8400' }
-  ],
-  '#E06B00': [
-    { brand: 'Copic', code: 'YR68', name: 'Orange', hex: '#E06B00' },
-    { brand: 'Ohuhu', code: 'YR68', name: 'Orange', hex: '#DF6C00' },
-    { brand: 'Tombow', code: 'N26', name: 'Dark Orange', hex: '#E16A00' }
-  ],
-  '#BF5E00': [
-    { brand: 'Copic', code: 'E09', name: 'Burnt Sienna', hex: '#BF5E00' },
-    { brand: 'Ohuhu', code: 'E18', name: 'Copper', hex: '#BE5F00' },
-    { brand: 'Prismacolor', code: 'PM62', name: 'Rust', hex: '#C05D00' }
-  ],
-  '#FB5607': [
-    { brand: 'Copic', code: 'YR07', name: 'Cadmium Orange', hex: '#FB5607' },
-    { brand: 'Ohuhu', code: 'O9', name: 'Fire Red', hex: '#FA5708' },
-    { brand: 'Winsor & Newton', code: 'M075', name: 'Burnt Orange', hex: '#FC5506' }
-  ],
-  '#FFB347': [
-    { brand: 'Copic', code: 'YR61', name: 'Spring Orange', hex: '#FFB347' },
-    { brand: 'Ohuhu', code: 'YR21', name: 'Cream', hex: '#FFB246' },
-    { brand: 'Prismacolor', code: 'PM54', name: 'Apricot', hex: '#FFB448' }
-  ],
-  // Amarillos
-  '#FFBE0B': [
-    { brand: 'Copic', code: 'Y15', name: 'Cadmium Yellow', hex: '#FFBE0B' },
-    { brand: 'Ohuhu', code: 'Y17', name: 'Golden Yellow', hex: '#FFBD0A' },
-    { brand: 'Winsor & Newton', code: 'M220', name: 'Yellow', hex: '#FFBF0C' }
-  ],
-  '#FFD700': [
-    { brand: 'Copic', code: 'Y17', name: 'Golden Yellow', hex: '#FFD700' },
-    { brand: 'Ohuhu', code: 'Y19', name: 'Napoli Yellow', hex: '#FFD800' },
-    { brand: 'Prismacolor', code: 'PM5', name: 'Goldenrod', hex: '#FFD600' }
-  ],
-  '#FFFF00': [
-    { brand: 'Copic', code: 'Y00', name: 'Barium Yellow', hex: '#FFFF00' },
-    { brand: 'Ohuhu', code: 'Y02', name: 'Canary Yellow', hex: '#FFFE00' },
-    { brand: 'Tombow', code: 'N55', name: 'Process Yellow', hex: '#FFFF05' }
-  ],
-  // Verdes
-  '#2D6A4F': [
-    { brand: 'Copic', code: 'G28', name: 'Ocean Green', hex: '#2D6A4F' },
-    { brand: 'Ohuhu', code: 'G29', name: 'Pine Tree Green', hex: '#2E6B50' },
-    { brand: 'Prismacolor', code: 'PM99', name: 'Dark Green', hex: '#2C6A4E' }
-  ],
-  '#52B788': [
-    { brand: 'Copic', code: 'G17', name: 'Forest Green', hex: '#52B788' },
-    { brand: 'Ohuhu', code: 'G46', name: 'Mistletoe', hex: '#51B689' },
-    { brand: 'Winsor & Newton', code: 'M163', name: 'Emerald Green', hex: '#53B887' }
-  ],
-  '#00FA9A': [
-    { brand: 'Copic', code: 'G05', name: 'Emerald Green', hex: '#00FA9A' },
-    { brand: 'Ohuhu', code: 'G07', name: 'Nile Green', hex: '#00F99B' },
-    { brand: 'Prismacolor', code: 'PM77', name: 'Mint Green', hex: '#00FB99' }
-  ],
-  // Azules
-  '#457B9D': [
-    { brand: 'Copic', code: 'B24', name: 'Sky Blue', hex: '#457B9D' },
-    { brand: 'Ohuhu', code: 'B26', name: 'Cobalt Blue', hex: '#467C9E' },
-    { brand: 'Prismacolor', code: 'PM67', name: 'French Blue', hex: '#457A9C' }
-  ],
-  '#3A86FF': [
-    { brand: 'Copic', code: 'B06', name: 'Peacock Blue', hex: '#3A86FF' },
-    { brand: 'Ohuhu', code: 'B18', name: 'Lapis Lazuli', hex: '#3B85FE' },
-    { brand: 'Tombow', code: 'N47', name: 'Process Blue', hex: '#3A87FF' }
-  ],
-  '#0077B6': [
-    { brand: 'Copic', code: 'B28', name: 'Royal Blue', hex: '#0077B6' },
-    { brand: 'Ohuhu', code: 'B39', name: 'Prussian Blue', hex: '#0076B5' },
-    { brand: 'Prismacolor', code: 'PM33', name: 'Blue Slate', hex: '#0078B7' }
-  ],
-  '#00CED1': [
-    { brand: 'Copic', code: 'BG09', name: 'Blue Green', hex: '#00CED1' },
-    { brand: 'Ohuhu', code: 'BG18', name: 'Teal Blue', hex: '#00CFD2' },
-    { brand: 'Winsor & Newton', code: 'M312', name: 'Cyan', hex: '#00CDD0' }
-  ],
-  // Violetas y Rosas
-  '#8338EC': [
-    { brand: 'Copic', code: 'V09', name: 'Violet', hex: '#8338EC' },
-    { brand: 'Ohuhu', code: 'V17', name: 'Amethyst', hex: '#8237EB' },
-    { brand: 'Prismacolor', code: 'PM45', name: 'Violet', hex: '#8339ED' }
-  ],
-  '#7209B7': [
-    { brand: 'Copic', code: 'V17', name: 'Amethyst', hex: '#7209B7' },
-    { brand: 'Ohuhu', code: 'V29', name: 'Royal Purple', hex: '#7108B6' },
-    { brand: 'Winsor & Newton', code: 'M428', name: 'Purple', hex: '#7309B8' }
-  ],
-  '#FF6B9D': [
-    { brand: 'Copic', code: 'R83', name: 'Rose Pink', hex: '#FF6B9D' },
-    { brand: 'Ohuhu', code: 'R85', name: 'Rose Red', hex: '#FF6A9E' },
-    { brand: 'Prismacolor', code: 'PM18', name: 'Pink', hex: '#FF6C9C' }
-  ],
-  '#FFB3C6': [
-    { brand: 'Copic', code: 'R81', name: 'Rose Pink', hex: '#FFB3C6' },
-    { brand: 'Ohuhu', code: 'R21', name: 'Sardonyx', hex: '#FFB2C5' },
-    { brand: 'Tombow', code: 'N772', name: 'Blush', hex: '#FFB4C7' }
-  ],
-  // Marrones
-  '#6C584C': [
-    { brand: 'Copic', code: 'E79', name: 'Cashew', hex: '#6C584C' },
-    { brand: 'Ohuhu', code: 'E59', name: 'Walnut', hex: '#6D594D' },
-    { brand: 'Prismacolor', code: 'PM61', name: 'Burnt Sienna', hex: '#6C574B' }
-  ],
-  '#8B4513': [
-    { brand: 'Copic', code: 'E29', name: 'Burnt Umber', hex: '#8B4513' },
-    { brand: 'Ohuhu', code: 'E49', name: 'Dark Bark', hex: '#8A4614' },
-    { brand: 'Winsor & Newton', code: 'M076', name: 'Brown', hex: '#8C4512' }
-  ],
-  // Grises y Negros
-  '#000000': [
-    { brand: 'Copic', code: '100', name: 'Black', hex: '#000000' },
-    { brand: 'Ohuhu', code: '100', name: 'Black', hex: '#000000' },
-    { brand: 'Prismacolor', code: 'PM1', name: 'Black', hex: '#000000' }
-  ],
-  '#4A4E69': [
-    { brand: 'Copic', code: 'N6', name: 'Neutral Gray 6', hex: '#4A4E69' },
-    { brand: 'Ohuhu', code: 'CG6', name: 'Cool Gray 6', hex: '#4B4F6A' },
-    { brand: 'Prismacolor', code: 'PM89', name: 'Warm Gray 60%', hex: '#494D68' }
-  ],
-  '#C5C6C7': [
-    { brand: 'Copic', code: 'N3', name: 'Neutral Gray 3', hex: '#C5C6C7' },
-    { brand: 'Ohuhu', code: 'CG3', name: 'Cool Gray 3', hex: '#C4C5C6' },
-    { brand: 'Tombow', code: 'N60', name: 'Cool Gray 3', hex: '#C6C7C8' }
-  ]
-};
-
-// Función para calcular la distancia entre dos colores (Delta E simplificado)
-function colorDistance(hex1: string, hex2: string): number {
-  const r1 = parseInt(hex1.slice(1, 3), 16);
-  const g1 = parseInt(hex1.slice(3, 5), 16);
-  const b1 = parseInt(hex1.slice(5, 7), 16);
-  
-  const r2 = parseInt(hex2.slice(1, 3), 16);
-  const g2 = parseInt(hex2.slice(3, 5), 16);
-  const b2 = parseInt(hex2.slice(5, 7), 16);
-  
-  return Math.sqrt(Math.pow(r2 - r1, 2) + Math.pow(g2 - g1, 2) + Math.pow(b2 - b1, 2));
+// Marcadores parecidos: para cada marca (Copic, Ohuhu y Posca) se busca su color real más
+// parecido al de la franja. Los colores salen de los catálogos (src/marcadores.ts).
+// "Parecido" se mide como lo ve el ojo (espacio de color Lab), no con los números RGB.
+function aLab(hex: string): [number, number, number] {
+  const n = parseInt(hex.slice(1), 16);
+  const lin = (v: number) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+  const r = lin(n >> 16), g = lin((n >> 8) & 255), b = lin(n & 255);
+  const f = (t: number) => (t > 216 / 24389 ? Math.cbrt(t) : (24389 / 27 * t + 16) / 116);
+  const x = f((0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047);
+  const y = f(0.2126 * r + 0.7152 * g + 0.0722 * b);
+  const z = f((0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883);
+  return [116 * y - 16, 500 * (x - y), 200 * (y - z)];
 }
+const LAB = Object.fromEntries(
+  (Object.keys(MARCADORES) as Marca[]).map((m) => [m, MARCADORES[m].map(([code, name, hex]) => ({ code, name, hex, lab: aLab(hex) }))]),
+) as Record<Marca, { code: string; name: string; hex: string; lab: [number, number, number] }[]>;
 
-// Función para detectar la familia de color
-function getColorFamily(hex: string): string {
-  const r = parseInt(hex.slice(1, 3), 16);
-  const g = parseInt(hex.slice(3, 5), 16);
-  const b = parseInt(hex.slice(5, 7), 16);
-  
-  // Calcular brillo y saturación
-  const max = Math.max(r, g, b);
-  const min = Math.min(r, g, b);
-  const brightness = (max + min) / 2;
-  const saturation = max === 0 ? 0 : (max - min) / max;
-  
-  // Si es muy oscuro, es negro/gris oscuro
-  if (brightness < 30) return 'negro';
-  
-  // Si tiene muy poca saturación, es gris
-  if (saturation < 0.15) return 'gris';
-  
-  // Si es muy claro y poco saturado, es blanco/gris claro
-  if (brightness > 220 && saturation < 0.3) return 'gris';
-  
-  // Determinar el tono basado en qué componente RGB es dominante
-  const dominantValue = max;
-  
-  // Amarillo puro (R y G altos, B bajo)
-  if (r === dominantValue && g === dominantValue && b < dominantValue) {
-    return 'amarillo';
-  }
-  
-  // Magenta/Rosa (R alto, B alto, G bajo)
-  if (r === dominantValue && g < dominantValue && b === dominantValue) {
-    return 'rosa';
-  }
-  
-  // Cyan/Turquesa (G alto, B alto, R bajo)
-  if (g === dominantValue && r < dominantValue && b === dominantValue) {
-    return 'azul';
-  }
-  
-  // Rojo es dominante
-  if (r === dominantValue) {
-    // Naranja: R dominante con G significativo pero B bajo
-    if (g > 100 && g > r * 0.45 && b < g * 0.7) {
-      return 'naranja';
-    }
-    // Amarillo-naranja
-    if (g > r * 0.85) {
-      return 'amarillo';
-    }
-    // Rosa/Magenta
-    if (b > r * 0.7) {
-      return 'rosa';
-    }
-    // Rojo puro
-    return 'rojo';
-  }
-  
-  // Verde es dominante
-  if (g === dominantValue) {
-    // Cyan
-    if (b > g * 0.7) {
-      return 'azul';
-    }
-    return 'verde';
-  }
-  
-  // Azul es dominante
-  if (b === dominantValue) {
-    // Violeta/Púrpura
-    if (r > b * 0.6) {
-      return 'violeta';
-    }
-    return 'azul';
-  }
-  
-  // Marrón (rojo dominante con componentes medios de verde y azul)
-  if (r > g && r > b && g > 80 && b > 60 && g < r * 0.8) {
-    return 'marron';
-  }
-  
-  return 'gris';
-}
-
-// Función para encontrar los marcadores más cercanos a un color
 function findClosestMarkers(hexColor: string): MarkerMatch[] {
-  const upperHex = hexColor.toUpperCase();
-  
-  // Si el color existe exactamente en la base de datos, devolverlo
-  if (markerDatabase[upperHex]) {
-    return markerDatabase[upperHex];
-  }
-  
-  // Obtener todos los marcadores de la base de datos en un solo array
-  const allMarkers: (MarkerMatch & { dbColor: string })[] = [];
-  for (const dbColor in markerDatabase) {
-    markerDatabase[dbColor].forEach(marker => {
-      allMarkers.push({ ...marker, dbColor });
-    });
-  }
-  
-  // Buscar el color más cercano primero (threshold de 50)
-  const exactDistances: { marker: MarkerMatch; distance: number }[] = [];
-  allMarkers.forEach(marker => {
-    const distance = colorDistance(upperHex, marker.dbColor);
-    if (distance < 50) {
-      exactDistances.push({ marker, distance });
+  const [l, a, b] = aLab(hexColor);
+  return (Object.keys(LAB) as Marca[]).map((brand) => {
+    let mejor = LAB[brand][0], dist = Infinity;
+    for (const m of LAB[brand]) {
+      const d = (m.lab[0] - l) ** 2 + (m.lab[1] - a) ** 2 + (m.lab[2] - b) ** 2;
+      if (d < dist) { dist = d; mejor = m; }
     }
+    return { brand, code: mejor.code, name: mejor.name, hex: mejor.hex };
   });
-  
-  if (exactDistances.length > 0) {
-    exactDistances.sort((a, b) => a.distance - b.distance);
-    return exactDistances.slice(0, 3).map(item => item.marker);
-  }
-  
-  // Si no hay coincidencias exactas, buscar por familia de color
-  const colorFamily = getColorFamily(upperHex);
-  const sameFamily: { marker: MarkerMatch; distance: number }[] = [];
-  
-  allMarkers.forEach(marker => {
-    const markerFamily = getColorFamily(marker.dbColor);
-    if (markerFamily === colorFamily) {
-      const distance = colorDistance(upperHex, marker.dbColor);
-      sameFamily.push({ marker, distance });
-    }
-  });
-  
-  if (sameFamily.length > 0) {
-    sameFamily.sort((a, b) => a.distance - b.distance);
-    return sameFamily.slice(0, 3).map(item => item.marker);
-  }
-  
-  // Si no hay coincidencias en la misma familia, buscar los 3 más cercanos en general
-  const allDistances: { marker: MarkerMatch; distance: number }[] = [];
-  allMarkers.forEach(marker => {
-    const distance = colorDistance(upperHex, marker.dbColor);
-    allDistances.push({ marker, distance });
-  });
-  
-  allDistances.sort((a, b) => a.distance - b.distance);
-  return allDistances.slice(0, 3).map(item => item.marker);
 }
 
 export function PalettesGame({ onSelectMode, onVolver }: PalettesGameProps) {
@@ -790,7 +503,7 @@ export function PalettesGame({ onSelectMode, onVolver }: PalettesGameProps) {
                         {marker.brand} {marker.code}
                       </p>
                       <p className="font-['SF_Pro:Regular',sans-serif] text-[11px] sm:text-[12px] md:text-[13px] text-white/70 truncate">
-                        {marker.name}
+                        {marker.name || 'Sin nombre'}
                       </p>
                     </div>
                   </div>

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Catálogo Posca</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calmo, de taller; el color habla, la interfaz se calla.
+   IDEA: la carta de colores impresa de Posca, pero filtrable por punta.
+   PICTURE: la grilla de muestras; metalizados con brillo, glitter con destellos.
+   COLOUR and TYPE: tinta cálida / papel, mismo sistema que el catálogo Ohuhu; Plus Jakarta Sans.
+   LAYOUT: título y buscador, filtro de tipo, selector de punta, grilla por grupo. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#f6f2ec,#14100d);--panel:light-dark(#ffffff,#1d1814);--line:light-dark(#e3dbd0,#2c251f);
+ --ink:light-dark(#1d1814,#f3ece4);--mute:light-dark(#7a6e62,#a2968a);--acc:light-dark(#b8613a,#e0a27c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(24px,4vw,56px) max(4vw,16px)}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 32px;margin-bottom:22px}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;font-weight:800;letter-spacing:-.02em}
+.sub{color:var(--mute);margin:8px 0 0}
+.search{position:relative;flex:1 1 280px;max-width:380px}
+.search input{width:100%;height:48px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-size:16px;padding:0 16px 0 44px}
+.search input:focus{outline:2px solid var(--acc);outline-offset:1px}
+.search svg{position:absolute;left:15px;top:15px;width:18px;height:18px;color:var(--mute)}
+.lbl{font-size:14px;font-weight:600;color:var(--mute);margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 14px 6px 8px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-size:14px;font-weight:500;cursor:pointer}
+.chip:hover,.tip:hover{border-color:var(--mute)}.chip:focus-visible,.tip:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip i{width:22px;height:22px;border-radius:50%}
+.chip small{color:var(--mute);font-size:13px}.chip[aria-pressed=true] small{color:inherit;opacity:.7}
+.tips{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:0 0 34px}
+.tip{text-align:left;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;cursor:pointer;min-height:44px}
+.tip b{display:block;font-size:15px;font-weight:700}
+.tip span{display:block;font-size:13px;color:var(--mute);line-height:1.35}
+.tip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.tip[aria-pressed=true] span{color:inherit;opacity:.75}
+section{margin-bottom:40px}
+h2{font-size:22px;margin:0 0 14px;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;font-weight:700}
+h2 small{font-size:14px;font-weight:500;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:20px 14px}
+.sw{all:unset;cursor:pointer;display:block;align-self:start;border-radius:16px}
+.sw:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.tile{aspect-ratio:1.25;border-radius:16px;position:relative;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);transition:transform .15s}
+.sw:hover .tile{transform:translateY(-3px)}
+.tile.met::after{content:"";position:absolute;inset:0;background:linear-gradient(125deg,rgba(255,255,255,0) 20%,rgba(255,255,255,.45) 42%,rgba(255,255,255,0) 58%,rgba(0,0,0,.18) 100%)}
+.tile.gli::after{content:"";position:absolute;inset:0;opacity:.85;background-image:radial-gradient(circle,rgba(255,255,255,.95) 0 1px,transparent 1.6px),radial-gradient(circle,rgba(255,255,255,.7) 0 1px,transparent 1.6px);background-size:13px 11px,19px 17px;background-position:0 0,7px 5px}
+.tile b{position:absolute;left:12px;bottom:10px;font-size:13px;font-weight:700;z-index:1}
+.tile em{position:absolute;right:10px;top:9px;font-style:normal;font-size:12px;font-weight:600;opacity:0;transition:opacity .15s;z-index:1}
+.sw:hover em,.sw:focus-visible em{opacity:.9}
+.nm{display:block;margin-top:8px;font-size:15px;font-weight:600;line-height:1.3}
+.es{display:block;font-size:14px;color:var(--mute)}
+.av{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.av span{font-size:12px;line-height:1;padding:4px 6px;border-radius:6px;background:var(--line);color:var(--ink);white-space:nowrap}
+.av span.on{background:var(--acc);color:var(--bg)}
+.empty{padding:60px 0;text-align:center;color:var(--mute)}
+.note{color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding-top:18px;margin-top:10px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.2s;display:flex;gap:10px;align-items:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}.toast i{width:16px;height:16px;border-radius:5px}
+@media(max-width:600px){.grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:16px 10px}.search{max-width:none}
+ .chips,.tips{display:flex;flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding:2px 16px 6px;scrollbar-width:none}.chip,.tip{flex:none}.tip{width:150px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<div class="wrap">
+<header>
+ <div><h1>Catálogo Posca</h1><p class="sub" id="sub">66 colores</p></div>
+ <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+ <input id="q" type="search" placeholder="Buscar color (ej. lavender, verde)" autocomplete="off" aria-label="Buscar color"></label>
+</header>
+<p class="lbl">Tipo</p>
+<nav class="chips" id="types" aria-label="Tipo de color"></nav>
+<p class="lbl">Punta: elegí un modelo para ver solo los colores que vienen en ese marcador</p>
+<nav class="tips" id="tips" aria-label="Modelo de marcador"></nav>
+<main id="list"></main>
+<p class="note">Fuente: carta de colores oficial de Posca (versión 02-23). Tocá una muestra para copiar su HEX. Los HEX son aproximados: salen de la versión impresa de la carta, así que los metalizados, flúor y glitter se ven muy distintos en la realidad. Los nombres en español son traducciones; el nombre oficial es el que está en inglés.</p>
+</div>
+<div class="toast" id="toast" role="status"><i></i><span></span></div>
+<script>
+{
+const DATA=[{"name":"Gold","group":"Metalizados","hex":"#777B1F","models":["PCF-350","PC-1MR","PC-1MC","PC-3M / 3ML","PC-5M","PC-8K","PC-17K"],"es":"Dorado","sec":"Metalizados"},{"name":"Silver","group":"Metalizados","hex":"#A8ACAA","models":["PCF-350","PC-1MR","PC-1MC","PC-3M / 3ML","PC-5M","PC-8K","PC-17K"],"es":"Plateado","sec":"Metalizados"},{"name":"Bronze","group":"Metalizados","hex":"#9E5E23","models":["PC-3M / 3ML","PC-5M","PC-8K"],"es":"Bronce","sec":"Metalizados"},{"name":"Metallic blue","group":"Metalizados","hex":"#5292CD","models":["PC-1MR","PC-5M","PC-8K"],"es":"Azul metalizado","sec":"Metalizados"},{"name":"Metallic violet","group":"Metalizados","hex":"#6F63AA","models":["PC-5M","PC-8K"],"es":"Violeta metalizado","sec":"Metalizados"},{"name":"Metallic pink","group":"Metalizados","hex":"#DB3A88","models":["PC-1MR","PC-5M","PC-8K"],"es":"Rosa metalizado","sec":"Metalizados"},{"name":"Metallic red","group":"Metalizados","hex":"#C92A5C","models":["PC-1MR","PC-5M","PC-8K"],"es":"Rojo metalizado","sec":"Metalizados"},{"name":"Metallic green","group":"Metalizados","hex":"#63BB79","models":["PC-1MR","PC-5M","PC-8K"],"es":"Verde metalizado","sec":"Metalizados"},{"name":"Fluo pink","group":"Flúor","hex":"#EB35A3","models":["PC-5M","PC-8K"],"es":"Rosa flúor","sec":"Flúor"},{"name":"Fluo red","group":"Flúor","hex":"#F14934","models":["PC-5M","PC-8K"],"es":"Rojo flúor","sec":"Flúor"},{"name":"Fluo orange","group":"Flúor","hex":"#F38032","models":["PC-5M","PC-8K"],"es":"Naranja flúor","sec":"Flúor"},{"name":"Fluo light orange","group":"Flúor","hex":"#FBE79E","models":["PC-8K"],"es":"Naranja claro flúor","sec":"Flúor"},{"name":"Fluo yellow","group":"Flúor","hex":"#F8E331","models":["PC-5M","PC-8K"],"es":"Amarillo flúor","sec":"Flúor"},{"name":"Fluo green","group":"Flúor","hex":"#37B865","models":["PC-8K"],"es":"Verde flúor","sec":"Flúor"},{"name":"Blue","group":"Glitter","hex":"#4787BC","models":["PC-3M / 3ML"],"es":"Azul","sec":"Glitter"},{"name":"Light blue","group":"Glitter","hex":"#5EBDD2","models":["PC-3M / 3ML"],"es":"Celeste","sec":"Glitter"},{"name":"Violet","group":"Glitter","hex":"#7E5FB0","models":["PC-3M / 3ML"],"es":"Violeta","sec":"Glitter"},{"name":"Pink","group":"Glitter","hex":"#F79BBA","models":["PC-3M / 3ML"],"es":"Rosa","sec":"Glitter"},{"name":"Red","group":"Glitter","hex":"#F15082","models":["PC-3M / 3ML"],"es":"Rojo","sec":"Glitter"},{"name":"Orange","group":"Glitter","hex":"#E0964A","models":["PC-3M / 3ML"],"es":"Naranja","sec":"Glitter"},{"name":"Yellow","group":"Glitter","hex":"#EECB36","models":["PC-3M / 3ML"],"es":"Amarillo","sec":"Glitter"},{"name":"Green","group":"Glitter","hex":"#56A864","models":["PC-3M / 3ML"],"es":"Verde","sec":"Glitter"},{"name":"Black","group":"Clásicos","hex":"#000000","models":["PCF-350","PC-1MR","PC-1MC","PC-3M / 3ML","PC-5M","PC-7M","PC-8K","PC-17K","PCM-22"],"es":"Negro","sec":"Clásicos · Blancos, negros y grises"},{"name":"White","group":"Clásicos","hex":"#FFFFFF","models":["PCF-350","PC-1MR","PC-1MC","PC-3M / 3ML","PC-5M","PC-7M","PC-8K","PC-17K","PCM-22"],"es":"Blanco","sec":"Clásicos · Blancos, negros y grises"},{"name":"Deep grey","group":"Clásicos","hex":"#4C5159","models":["PC-5M"],"es":"Gris oscuro","sec":"Clásicos · Blancos, negros y grises"},{"name":"Grey","group":"Clásicos","hex":"#A8ACAA","models":["PC-1MC","PC-3M / 3ML","PC-5M","PC-7M","PC-8K"],"es":"Gris","sec":"Clásicos · Blancos, negros y grises"},{"name":"Dark brown","group":"Clásicos","hex":"#4F0F13","models":["PC-3M / 3ML"],"es":"Marrón oscuro","sec":"Clásicos · Marrones y beige"},{"name":"Cacao brown","group":"Clásicos","hex":"#822620","models":["PC-5M"],"es":"Marrón cacao","sec":"Clásicos · Marrones y beige"},{"name":"Brown","group":"Clásicos","hex":"#784329","models":["PC-1MC","PC-3M / 3ML","PC-5M","PC-7M","PC-8K"],"es":"Marrón","sec":"Clásicos · Marrones y beige"},{"name":"Ochre","group":"Clásicos","hex":"#D2960E","models":["PC-5M"],"es":"Ocre","sec":"Clásicos · Marrones y beige"},{"name":"Ivory","group":"Clásicos","hex":"#EDE98F","models":["PC-1MC","PC-3M / 3ML","PC-5M","PC-8K"],"es":"Marfil","sec":"Clásicos · Marrones y beige"},{"name":"Beige","group":"Clásicos","hex":"#D5C477","models":["PC-1MC","PC-3M / 3ML","PC-5M","PC-8K"],"es":"Beige","sec":"Clásicos · Marrones y beige"},{"name":"Navy blue","group":"Clásicos","hex":"#1E3C67","models":["PC-3M / 3ML"],"es":"Azul marino","sec":"Clásicos · Azules"},{"name":"Prussian blue","group":"Clásicos","hex":"#2A2776","models":["PC-5M"],"es":"Azul de Prusia","sec":"Clásicos · Azules"},{"name":"Dark blue","group":"Clásicos","hex":"#254BA2","models":["PCF-350","PC-1MR","PC-1MC","PC-3M / 3ML","PC-5M","PC-7M","PC-8K","PC-17K","PCM-22"],"es":"Azul oscuro","sec":"Clásicos · Azules"},{"name":"Light blue","group":"Clásicos","hex":"#4BB3E9","models":["PCF-350","PC-1MR","PC-1MC","PC-3M / 3ML","PC-5M","PC-7M","PC-8K","PC-17K","PCM-22"],"es":"Celeste","sec":"Clásicos · Azules"},{"name":"Turquoise","group":"Clásicos","hex":"#46A5E1","models":["PC-8K"],"es":"Turquesa","sec":"Clásicos · Azules"},{"name":"Glacier blue","group":"Clásicos","hex":"#6AABE1","models":["PC-1MR"],"es":"Azul glaciar","sec":"Clásicos · Azules"},{"name":"Sky blue","group":"Clásicos","hex":"#65BAEA","models":["PC-1MC","PC-3M / 3ML","PC-5M"],"es":"Azul cielo","sec":"Clásicos · Azules"},{"name":"Slate grey","group":"Clásicos","hex":"#457397","models":["PC-1MC","PC-3M / 3ML","PC-5M","PC-8K"],"es":"Gris pizarra","sec":"Clásicos · Blancos, negros y grises"},{"name":"Lilac","group":"Clásicos","hex":"#9A8BCC","models":["PC-3M / 3ML","PC-5M"],"es":"Lila","sec":"Clásicos · Violetas"},{"name":"Lavender","group":"Clásicos","hex":"#A86FBE","models":["PC-1MR","PC-1MC","PC-3M / 3ML","PC-5M"],"es":"Lavanda","sec":"Clásicos · Violetas"},{"name":"Violet","group":"Clásicos","hex":"#484690","models":["PC-1MR","PC-1MC","PC-3M / 3ML","PC-5M","PC-7M","PC-8K"],"es":"Violeta","sec":"Clásicos · Violetas"},{"name":"Raspberry","group":"Clásicos","hex":"#8D2770","models":["PC-5M"],"es":"Frambuesa","sec":"Clásicos · Rosas y rojos"},{"name":"Fuchsia","group":"Clásicos","hex":"#C60C74","models":["PC-3M / 3ML"],"es":"Fucsia","sec":"Clásicos · Rosas y rojos"},{"name":"Pink","group":"Clásicos","hex":"#E9088C","models":["PCF-350","PC-1MR","PC-1MC","PC-3M / 3ML","PC-5M","PC-7M","PC-8K","PC-17K","PCM-22"],"es":"Rosa","sec":"Clásicos · Rosas y rojos"},{"name":"Coral pink","group":"Clásicos","hex":"#F7917B","models":["PC-1MC","PC-3M / 3ML","PC-5M"],"es":"Rosa coral","sec":"Clásicos · Rosas y rojos"},{"name":"Light pink","group":"Clásicos","hex":"#F166B7","models":["PC-1MR","PC-1MC","PC-3M / 3ML","PC-5M"],"es":"Rosa claro","sec":"Clásicos · Rosas y rojos"},{"name":"Red","group":"Clásicos","hex":"#ED1B27","models":["PCF-350","PC-1MR","PC-1MC","PC-3M / 3ML","PC-5M","PC-7M","PC-8K","PC-17K","PCM-22"],"es":"Rojo","sec":"Clásicos · Rosas y rojos"},{"name":"Ruby red","group":"Clásicos","hex":"#CD202A","models":["PC-5M"],"es":"Rojo rubí","sec":"Clásicos · Rosas y rojos"},{"name":"Dark red","group":"Clásicos","hex":"#B9183B","models":["PC-3M / 3ML"],"es":"Rojo oscuro","sec":"Clásicos · Rosas y rojos"},{"name":"Wine red","group":"Clásicos","hex":"#82113A","models":["PC-1MC","PC-3M / 3ML","PC-5M","PC-8K"],"es":"Bordó","sec":"Clásicos · Rosas y rojos"},{"name":"Orange","group":"Clásicos","hex":"#F36218","models":["PC-1MR","PC-1MC","PC-3M / 3ML","PC-5M","PC-7M","PC-8K"],"es":"Naranja","sec":"Clásicos · Naranjas y amarillos"},{"name":"Bright yellow","group":"Clásicos","hex":"#F9CC17","models":["PC-3M / 3ML","PC-5M","PC-7M","PC-8K"],"es":"Amarillo intenso","sec":"Clásicos · Naranjas y amarillos"},{"name":"Apricot","group":"Clásicos","hex":"#F9B274","models":["PC-1MR","PC-1MC","PC-3M / 3ML","PC-5M"],"es":"Damasco","sec":"Clásicos · Naranjas y amarillos"},{"name":"Light orange","group":"Clásicos","hex":"#F6B659","models":["PC-1MC","PC-3M / 3ML","PC-5M","PC-7M","PC-8K"],"es":"Naranja claro","sec":"Clásicos · Naranjas y amarillos"},{"name":"Yellow","group":"Clásicos","hex":"#F0EF24","models":["PCF-350","PC-1MR","PC-1MC","PC-3M / 3ML","PC-5M","PC-7M","PC-8K","PC-17K","PCM-22"],"es":"Amarillo","sec":"Clásicos · Naranjas y amarillos"},{"name":"Sunshine yellow","group":"Clásicos","hex":"#FFF766","models":["PC-1MR","PC-1MC","PC-3M / 3ML","PC-5M"],"es":"Amarillo sol","sec":"Clásicos · Naranjas y amarillos"},{"name":"Straw yellow","group":"Clásicos","hex":"#FAE660","models":["PC-1MC","PC-5M","PC-8K"],"es":"Amarillo paja","sec":"Clásicos · Naranjas y amarillos"},{"name":"Apple green","group":"Clásicos","hex":"#C6E222","models":["PC-1MC","PC-3M / 3ML","PC-5M"],"es":"Verde manzana","sec":"Clásicos · Verdes"},{"name":"Light green","group":"Clásicos","hex":"#7CD1A2","models":["PC-1MC","PC-3M / 3ML","PC-5M","PC-7M","PC-8K"],"es":"Verde claro","sec":"Clásicos · Verdes"},{"name":"Aqua green","group":"Clásicos","hex":"#6DCDC1","models":["PC-1MR","PC-1MC","PC-3M / 3ML","PC-5M"],"es":"Verde agua","sec":"Clásicos · Verdes"},{"name":"Green","group":"Clásicos","hex":"#2EA64B","models":["PCF-350","PC-1MR","PC-1MC","PC-3M / 3ML","PC-5M","PC-7M","PC-8K","PC-17K","PCM-22"],"es":"Verde","sec":"Clásicos · Verdes"},{"name":"Emerald green","group":"Clásicos","hex":"#3ABA87","models":["PC-3M / 3ML","PC-5M"],"es":"Verde esmeralda","sec":"Clásicos · Verdes"},{"name":"English green","group":"Clásicos","hex":"#1F5839","models":["PC-5M"],"es":"Verde inglés","sec":"Clásicos · Verdes"},{"name":"Khaki green","group":"Clásicos","hex":"#38431A","models":["PC-3M / 3ML"],"es":"Verde caqui","sec":"Clásicos · Verdes"}];
+const MODELS=[["PCF-350","Pincel","1–10\u00a0mm"],["PC-1MR","Ultrafina","0,7\u00a0mm"],["PC-1MC","Extrafina","0,7–1\u00a0mm"],["PC-3M / 3ML","Fina","0,9–1,3\u00a0mm"],["PC-5M","Mediana","1,8–2,5\u00a0mm"],["PC-7M","Gruesa","4,5–5,5\u00a0mm"],["PC-8K","Gruesa biselada","8\u00a0mm"],["PC-17K","Extragruesa","15\u00a0mm"],["PCM-22","Redonda XXL","3–19\u00a0mm"]];
+const short=m=>m.replace('PC-','').replace(' / 3ML','');
+const TYPES=[["Clásicos","#e9088c"],["Metalizados","linear-gradient(135deg,#8a8f2a,#e8e6b0,#777b1f)"],["Flúor","#f8e331"],["Glitter","radial-gradient(circle at 30% 30%,#fff 0 2px,transparent 3px),#7e5fb0"]];
+const SECS=["Clásicos · Blancos, negros y grises","Clásicos · Marrones y beige","Clásicos · Azules","Clásicos · Violetas","Clásicos · Rosas y rojos","Clásicos · Naranjas y amarillos","Clásicos · Verdes","Metalizados","Flúor","Glitter"];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const lum=h=>{const n=parseInt(h.slice(1),16),c=[n>>16,n>>8&255,n&255].map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+let type=null,model=null;
+try{const s=JSON.parse(localStorage.getItem('posca-f')||'{}');type=s.type||null;model=s.model||null}catch(e){}
+const $=id=>document.getElementById(id);
+const save=()=>{try{localStorage.setItem('posca-f',JSON.stringify({type,model}))}catch(e){}};
+function chips(){
+ $('types').innerHTML=`<button class="chip" data-t="" aria-pressed="${!type}"><i style="background:conic-gradient(#f0ef24,#2ea64b,#254ba2,#484690,#e9088c,#ed1b27,#f36218,#f0ef24)"></i>Todos <small>${DATA.length}</small></button>`+
+  TYPES.map(([t,bg])=>`<button class="chip" data-t="${t}" aria-pressed="${type===t}"><i style="background:${bg}"></i>${t} <small>${DATA.filter(d=>d.group===t).length}</small></button>`).join('');
+ $('tips').innerHTML=`<button class="tip" data-m="" aria-pressed="${!model}"><b>Todas</b><span>las puntas</span><span>66 colores</span></button>`+
+  MODELS.map(([m,n,s])=>`<button class="tip" data-m="${m}" aria-pressed="${model===m}"><b>${m}</b><span>${n} · ${s}</span><span>${DATA.filter(d=>d.models.includes(m)).length} colores</span></button>`).join('');
+}
+function render(){
+ const t=norm($('q').value.trim());let total=0;
+ const m=DATA.filter(d=>(!type||d.group===type)&&(!model||d.models.includes(model))&&(!t||norm(d.name).includes(t)||norm(d.es).includes(t)||d.hex.toLowerCase().includes(t)));
+ total=m.length;
+ const html=SECS.map(s=>{const it=m.filter(d=>d.sec===s);if(!it.length)return'';
+  return `<section><h2>${esc(s)} <small>${it.length} ${it.length===1?'color':'colores'}</small></h2><div class="grid">${it.map(d=>{
+   const dark=lum(d.hex)<.36,cls=d.group==='Metalizados'?' met':d.group==='Glitter'?' gli':'';
+   return `<button class="sw" data-hex="${d.hex}" aria-label="${esc(d.name)}, copiar ${d.hex}"><div class="tile${cls}" style="background:${d.hex};color:${dark?'#fbf7f2':'#1d1814'}"><em>Copiar</em><b>${d.hex}</b></div><span class="nm">${esc(d.name)}</span><span class="es">${esc(d.es)}</span><span class="av" title="Modelos disponibles">${d.models.map(x=>`<span class="${x===model?'on':''}">${short(x)}</span>`).join('')}</span></button>`}).join('')}</div></section>`}).join('');
+ $('list').innerHTML=html||`<div class="empty">No hay colores con esos filtros.</div>`;
+ const parts=[];if(type)parts.push(type.toLowerCase());if(model)parts.push('en '+model);
+ $('sub').textContent=(t||type||model)?`${total} de ${DATA.length} colores${parts.length?' · '+parts.join(' '):''}`:`${DATA.length} colores en 9 modelos de punta`;
+}
+$('types').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;type=b.dataset.t||null;save();chips();render()});
+$('tips').addEventListener('click',e=>{const b=e.target.closest('.tip');if(!b)return;model=b.dataset.m||null;save();chips();render()});
+$('q').addEventListener('input',render);
+let tm;
+$('list').addEventListener('click',async e=>{const b=e.target.closest('.sw');if(!b)return;const h=b.dataset.hex;let ok=true;
+ try{await navigator.clipboard.writeText(h)}catch(err){ok=false}
+ const toast=$('toast');toast.querySelector('i').style.background=h;toast.querySelector('span').textContent=ok?`${h} copiado`:`HEX: ${h}`;
+ toast.classList.add('on');clearTimeout(tm);tm=setTimeout(()=>toast.classList.remove('on'),1600)});
+chips();render();
+}
+</script>
+</body></html>
