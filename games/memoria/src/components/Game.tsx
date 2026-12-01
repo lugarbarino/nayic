@@ -2127,7 +2127,7 @@ function BackOfCard({
               />
             )}
             {backVariant === "nube" && (
-              <>
+              <div className="absolute inset-0">
                 <img
                   alt=""
                   className="absolute h-[123.84%] left-[-9.75%] max-w-none top-[-11.93%] w-[113.76%]"
@@ -2196,7 +2196,7 @@ function BackOfCard({
                     </defs>
                   </svg>
                 </div>
-              </>
+              </div>
             )}
           </div>
         </div>
@@ -2226,9 +2226,9 @@ function BackOfCard({
       <div className="absolute h-[140px] left-[-7.5px] top-[-7.5px] w-[140px]">
         {difficulty === "medium" ? (
           backVariant === "congelada" ? (
-            <MedioCongelada />
+            <div className="absolute inset-0"><MedioCongelada /></div>
           ) : backVariant === "magica" ? (
-            <MedioMagica />
+            <div className="absolute inset-0"><MedioMagica /></div>
           ) : (
             <Medio />
           )
@@ -2579,7 +2579,134 @@ function Volteo({
   );
 }
 
-function GameCard({
+// ===== Efecto de un instante al destapar o desbloquear una carta especial =====
+// Cuando una carta con hielo, fuego, tierra, magia o nube se da vuelta o se desbloquea,
+// suelta partículas que tienen que ver con lo que era (no hay movimiento continuo).
+type Especial = "hielo" | "fuego" | "tierra" | "magia" | "nube";
+
+function especialDe(card: Card): Especial | null {
+  if (card.isBuried) return "tierra";
+  if (card.isOnFire) return "fuego";
+  if (card.backVariant === "congelada" || card.isFrozen) return "hielo";
+  if (card.backVariant === "magica") return "magia";
+  if (card.backVariant === "nube") return "nube";
+  return null;
+}
+
+const RAFAGAS: Record<Especial, { colores: string[]; cantidad: number; anillo: string }> = {
+  hielo: { colores: ["#ffffff", "#d6f0ff", "#a9dcff"], cantidad: 12, anillo: "rgba(190,230,255,0.7)" },
+  fuego: { colores: ["#ffd27a", "#ff9a2e", "#ff6a1a"], cantidad: 12, anillo: "rgba(255,150,60,0.6)" },
+  tierra: { colores: ["#8a5f36", "#6b4a2b", "#a87b4c"], cantidad: 12, anillo: "rgba(140,100,60,0.45)" },
+  magia: { colores: ["#ffffff", "#e2b6ff", "#c77dff"], cantidad: 10, anillo: "rgba(210,150,255,0.7)" },
+  nube: { colores: ["#ffffff", "#efe9f7"], cantidad: 7, anillo: "rgba(255,255,255,0.5)" },
+};
+
+function Rafaga({ tipo }: { tipo: Especial }) {
+  const r = RAFAGAS[tipo];
+  // Posiciones al azar, calculadas una sola vez por ráfaga
+  const [particulas] = useState(() =>
+    Array.from({ length: r.cantidad }, (_, i) => {
+      const angulo = (i / r.cantidad) * Math.PI * 2 + Math.random() * 0.5;
+      const distancia = 55 + Math.random() * 30;
+      let x = Math.cos(angulo) * distancia;
+      let y = Math.sin(angulo) * distancia;
+      if (tipo === "fuego") { x *= 0.6; y = -Math.abs(y) - 25; }       // las chispas suben
+      if (tipo === "tierra") { x *= 0.8; y = Math.abs(y) * 0.5 + 35; } // la tierra cae
+      return {
+        x, y,
+        color: r.colores[i % r.colores.length],
+        tam: tipo === "nube" ? 22 + Math.random() * 14 : 5 + Math.random() * 5,
+        giro: Math.random() * 360,
+        demora: Math.random() * 0.08,
+      };
+    }),
+  );
+
+  return (
+    <div className="absolute inset-0 pointer-events-none z-20" aria-hidden="true">
+      {/* destello: un aro que se abre y se apaga */}
+      <motion.span
+        className="absolute left-1/2 top-1/2 rounded-full"
+        style={{ width: 110, height: 110, marginLeft: -55, marginTop: -55, border: `3px solid ${r.anillo}` }}
+        initial={{ scale: 0.5, opacity: 0.9 }}
+        animate={{ scale: 1.25, opacity: 0 }}
+        transition={{ duration: 0.5, ease: "easeOut" }}
+      />
+      {particulas.map((p, i) => (
+        <motion.span
+          key={i}
+          className="absolute left-1/2 top-1/2 flex items-center justify-center"
+          style={{
+            width: p.tam,
+            height: p.tam,
+            marginLeft: -p.tam / 2,
+            marginTop: -p.tam / 2,
+            color: p.color,
+            background: tipo === "magia" ? "transparent" : p.color,
+            borderRadius: tipo === "nube" || tipo === "fuego" ? "50%" : tipo === "tierra" ? "35%" : 2,
+            clipPath: tipo === "hielo" ? "polygon(50% 0, 100% 100%, 0 100%)" : undefined,
+            boxShadow: tipo === "fuego" ? `0 0 6px ${p.color}` : undefined,
+            filter: tipo === "nube" ? "blur(3px)" : undefined,
+            fontSize: p.tam * 2,
+            lineHeight: 1,
+          }}
+          initial={{ x: 0, y: 0, opacity: 1, scale: tipo === "nube" ? 0.6 : 1, rotate: p.giro }}
+          animate={{
+            x: p.x,
+            y: p.y,
+            opacity: 0,
+            scale: tipo === "nube" ? 1.6 : 0.5,
+            rotate: p.giro + (tipo === "hielo" || tipo === "tierra" ? 180 : 0),
+          }}
+          transition={{ duration: tipo === "nube" ? 0.8 : 0.65, delay: p.demora, ease: "easeOut" }}
+        >
+          {tipo === "magia" ? "✦" : null}
+        </motion.span>
+      ))}
+    </div>
+  );
+}
+
+// Envuelve cada carta: mira si dejó de ser especial (se desbloqueó) o si se dio vuelta
+// siendo especial, y en ese momento muestra la ráfaga.
+function GameCard(props: {
+  card: Card;
+  onClick: () => void;
+  difficulty?: Difficulty;
+  theme?: "monstruos" | "animales" | "huerto" | "gatos";
+}) {
+  const { card } = props;
+  const quieto = useReducedMotion();
+  const especial = especialDe(card);
+  const antes = useRef({ especial, abierta: card.isFlipped });
+  const [rafaga, setRafaga] = useState<{ tipo: Especial; n: number } | null>(null);
+
+  useEffect(() => {
+    const previo = antes.current;
+    const sedesbloqueo = previo.especial && previo.especial !== especial;
+    const sedioVuelta = especial && card.isFlipped && !previo.abierta;
+    if (!quieto && (sedesbloqueo || sedioVuelta)) {
+      const tipo = (sedesbloqueo ? previo.especial : especial) as Especial;
+      setRafaga((r) => ({ tipo, n: (r?.n ?? 0) + 1 }));
+    }
+    antes.current = { especial, abierta: card.isFlipped };
+  }, [especial, card.isFlipped, quieto]);
+
+  useEffect(() => {
+    if (!rafaga) return;
+    const t = setTimeout(() => setRafaga(null), 1000);
+    return () => clearTimeout(t);
+  }, [rafaga]);
+
+  return (
+    <div className="relative flex shrink-0">
+      <CartaBase {...props} />
+      {rafaga && <Rafaga key={rafaga.n} tipo={rafaga.tipo} />}
+    </div>
+  );
+}
+
+function CartaBase({
   card,
   onClick,
   difficulty,
