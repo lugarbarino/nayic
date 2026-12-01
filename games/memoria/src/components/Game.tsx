@@ -4551,8 +4551,23 @@ export default function Game({
     return scale;
   };
 
-  // Get grid layout based on number of cards
+  // Filas del tablero. Cada nivel tiene su dibujo fijo; si el dibujo no coincide con la
+  // cantidad de cartas (pasó en Difícil 4, 5 y 6: una carta quedaba sin dibujar y no se podía
+  // ganar), se arman filas alternadas de 2 y 3 para que entren todas.
   const getGridLayout = () => {
+    const filas = dibujoDelNivel();
+    const total = cards.length;
+    if (filas.length && filas[filas.length - 1][1] === total) return filas;
+    const nuevas: number[][] = [];
+    for (let i = 0, n = total % 5 === 1 || total % 5 === 4 ? 2 : 3; i < total; n = n === 3 ? 2 : 3) {
+      nuevas.push([i, Math.min(i + n, total)]);
+      i += n;
+    }
+    return nuevas;
+  };
+
+  // Dibujo fijo de filas de cada nivel
+  const dibujoDelNivel = () => {
     const totalCards = cards.length;
 
     // Custom layouts based on difficulty and level
@@ -4635,7 +4650,7 @@ export default function Game({
     }
 
     if (difficulty === "medium" && level === 1) {
-      // Special layout for Medium Level 1: 1-2-3-2-3-2-3 pattern (16 cards)
+      // Medio 1: 1-2-3-2-3-2-1 (14 cartas)
       return [
         [0, 1],
         [1, 3],
@@ -4643,12 +4658,12 @@ export default function Game({
         [6, 8],
         [8, 11],
         [11, 13],
-        [13, 16],
+        [13, 14],
       ];
     }
 
     if (difficulty === "medium" && level === 2) {
-      // Special layout for Medium Level 2: 2-3-2-3-2-3-2 pattern (17 cards)
+      // Medio 2: 2-3-2-3-2-3 (15 cartas)
       return [
         [0, 2],
         [2, 5],
@@ -4656,7 +4671,6 @@ export default function Game({
         [7, 10],
         [10, 12],
         [12, 15],
-        [15, 17],
       ];
     }
 
@@ -4787,32 +4801,20 @@ export default function Game({
     }
 
     if (difficulty === "hard" && level === 4) {
-      // Special layout for Hard Level 4: 2-3-2-3-2-3 pattern (15 cards)
+      // Difícil 4: 1-2-3-2-3-2-3 (16 cartas)
       return [
-        [0, 2],
-        [2, 5],
-        [5, 7],
-        [7, 10],
-        [10, 12],
-        [12, 15],
+        [0, 1],
+        [1, 3],
+        [3, 6],
+        [6, 8],
+        [8, 11],
+        [11, 13],
+        [13, 16],
       ];
     }
 
     if (difficulty === "hard" && level === 5) {
-      // Special layout for Hard Level 5: 3-2-3-2-3-2-1 pattern (16 cards)
-      return [
-        [0, 3],
-        [3, 5],
-        [5, 8],
-        [8, 10],
-        [10, 13],
-        [13, 15],
-        [15, 16],
-      ];
-    }
-
-    if (difficulty === "hard" && level === 6) {
-      // Special layout for Hard Level 6: 2-3-2-3-2-3 pattern (15 cards)
+      // Difícil 5: 2-3-2-3-2-3-2 (17 cartas)
       return [
         [0, 2],
         [2, 5],
@@ -4820,6 +4822,20 @@ export default function Game({
         [7, 10],
         [10, 12],
         [12, 15],
+        [15, 17],
+      ];
+    }
+
+    if (difficulty === "hard" && level === 6) {
+      // Difícil 6: 1-2-3-2-3-2-3 (16 cartas)
+      return [
+        [0, 1],
+        [1, 3],
+        [3, 6],
+        [6, 8],
+        [8, 11],
+        [11, 13],
+        [13, 16],
       ];
     }
 

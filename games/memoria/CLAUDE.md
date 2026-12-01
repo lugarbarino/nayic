@@ -53,6 +53,11 @@ src/
 - Cambiar una carta: reemplazar el PNG en `assets-src/cartas/<tema>/` y desde la raíz correr `npm run optimize -- games/memoria`.
 - Librerías: React, `motion` (animaciones), `lucide-react` (íconos), `clsx` y Tailwind.
 
+## Tablero: filas de cada nivel
+- Cada nivel tiene un dibujo fijo de filas (`dibujoDelNivel` en `Game.tsx`) que tiene que sumar **exactamente** la cantidad de cartas del nivel: parejas × 2 + especiales (suerte, mezclar, ganaste, pico, bomba, sin pareja).
+- Bug arreglado (dic 2026): en Difícil 4, 5 y 6 el dibujo tenía una carta menos, así que una quedaba sin dibujar y a veces no se podía ganar. En Medio 1 y 2 sobraban lugares.
+- Red de seguridad: si un dibujo no coincide con la cantidad de cartas, `getGridLayout` arma filas de 2 y 3 para que entren todas. Si cambiás la configuración de un nivel, revisá su dibujo.
+
 ## Pendientes / ideas
 - `Game.tsx` es enorme: separar lógica del tablero, cartas especiales e interfaz.
 - Los mazos de cartas se importan en varios archivos (Configuracion, Game, LoadingScreen): conviene un solo archivo `cartas.ts`.
