@@ -2891,18 +2891,8 @@ function CartaBase({
           ? { scale: 1.05 }
           : {}
       }
-      animate={
-        card.isMatching
-          ? {
-              scale: [1, 1.2, 1.1, 1.2, 1],
-              rotate: [0, -5, 5, -5, 0],
-            }
-          : { scale: 1, rotate: 0 }
-      }
-      transition={{
-        duration: 0.6,
-        ease: "easeInOut",
-      }}
+      // Al formar un par la carta queda quieta (Lucía no quiere que se agrande ni se sacuda):
+      // solo se ven las partículas de su elemento (ver Rafaga)
     >
       <Volteo mostrarFrente={showFront} frente={<MonsterCard
           monsterId={card.monsterId}
