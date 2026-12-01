@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { PantallaModo, BotonOtra, type Modo } from './PantallaModo';
 import img24661 from '../assets/retos/fuera-de-las-lineas.webp';
 import img24662 from '../assets/retos/combina.webp';
@@ -207,21 +207,49 @@ const cards: CardData[] = [
   }
 ];
 
-export function CardsGame({ onSelectMode, onVolver }: CardsGameProps) {
-  const [currentCard, setCurrentCard] = useState<CardData>(() => {
-    const randomIndex = Math.floor(Math.random() * cards.length);
-    return cards[randomIndex];
-  });
-  const [isAnimating, setIsAnimating] = useState(false);
+// Precarga y decodifica una imagen antes de mostrarla (así la carta nueva nunca aparece "a medias")
+const precargadas = new Map<string, Promise<void>>();
+function precargar(src: string) {
+  if (!precargadas.has(src)) {
+    const img = new Image();
+    img.src = src;
+    precargadas.set(src, img.decode().catch(() => {}));
+  }
+  return precargadas.get(src)!;
+}
+const esperar = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const otraCarta = (actual?: CardData) => {
+  let c = actual;
+  while (c === actual) c = cards[Math.floor(Math.random() * cards.length)];
+  return c!;
+};
 
-  const getNewCard = () => {
-    setIsAnimating(true);
-    setTimeout(() => {
-      const randomIndex = Math.floor(Math.random() * cards.length);
-      setCurrentCard(cards[randomIndex]);
-      setIsAnimating(false);
-    }, 300);
+// Cambio de carta: la carta actual sale hacia la izquierda girando y la nueva entra
+// desde la derecha con un pequeño rebote (con "reducir movimiento": solo se funden).
+export function CardsGame({ onSelectMode, onVolver }: CardsGameProps) {
+  const [currentCard, setCurrentCard] = useState<CardData>(() => otraCarta());
+  const [fase, setFase] = useState<'quieta' | 'sale' | 'entra'>('quieta');
+  const siguiente = useRef<CardData>(otraCarta(currentCard));
+  const ocupado = useRef(false);
+
+  useEffect(() => { precargar(siguiente.current.image); }, []);
+
+  const getNewCard = async () => {
+    if (ocupado.current) return;
+    ocupado.current = true;
+    const nueva = siguiente.current;
+    setFase('sale');
+    await Promise.all([esperar(240), precargar(nueva.image)]);
+    setCurrentCard(nueva);
+    setFase('entra');
+    siguiente.current = otraCarta(nueva);
+    precargar(siguiente.current.image);
+    await esperar(200);
+    ocupado.current = false;
   };
+
+  const claseCarta = fase === 'sale' ? 'carta-sale' : fase === 'entra' ? 'carta-entra' : '';
+  const claseTexto = fase === 'sale' ? 'texto-sale' : fase === 'entra' ? 'texto-entra' : '';
 
   return (
     <PantallaModo
@@ -232,15 +260,18 @@ export function CardsGame({ onSelectMode, onVolver }: CardsGameProps) {
       ayudaCelu="Deslizá o tocá la carta para sacar otra"
       ayudaCompu="Hacé click en la carta o apretá la barra espaciadora para sacar otra"
     >
-      <div className={`resultado flex flex-col md:flex-row items-center justify-center gap-3.5 md:gap-16 transition-opacity duration-300 ${isAnimating ? 'opacity-0' : 'opacity-100'}`}>
+      {/* Medidas fijas (carta y columna de texto) para que nada se corra al cambiar de reto */}
+      <div className="resultado flex flex-col md:flex-row items-center justify-center gap-3.5 md:gap-16">
         <p className="md:hidden m-0 font-['Capriola',sans-serif] text-[32px] text-[#d7c1e8]">Tu reto es:</p>
-        <button onClick={getNewCard} aria-label="Sacar otro reto" className="w-[min(290px,74vw)] h-[min(290px,74vw,38dvh)] md:w-[420px] md:h-[420px] transition-transform hover:scale-[1.03]">
-          <img alt={currentCard.title} className="w-full h-full object-contain" src={currentCard.image} />
+        <button onClick={getNewCard} aria-label="Sacar otro reto" className="w-[min(290px,74vw)] h-[min(290px,74vw,38dvh)] md:w-[420px] md:h-[420px] shrink-0 transition-transform hover:scale-[1.03]">
+          <img key={currentCard.title} alt={currentCard.title} className={`w-full h-full object-contain pointer-events-none ${claseCarta}`} src={currentCard.image} />
         </button>
-        <div className="flex flex-col items-center md:items-start gap-4 max-w-[420px] text-center md:text-left">
+        <div className="flex flex-col items-center md:items-start gap-4 w-[min(340px,88vw)] md:w-[440px] text-center md:text-left">
           <p className="hidden md:block m-0 font-['Capriola',sans-serif] text-[40px] text-[#d7c1e8]">Tu reto es:</p>
-          <p className="hidden md:block m-0 font-['Capriola',sans-serif] text-[34px]">{currentCard.title}</p>
-          <p className="m-0 text-[18px] md:text-[22px] leading-[1.4]">{currentCard.instruction}</p>
+          <div key={currentCard.title} className={`flex flex-col gap-4 ${claseTexto}`}>
+            <p className="hidden md:block m-0 font-['Capriola',sans-serif] text-[34px] leading-[1.2]">{currentCard.title}</p>
+            <p className="m-0 text-[18px] md:text-[22px] leading-[1.4] min-h-[76px] md:min-h-[93px]">{currentCard.instruction}</p>
+          </div>
           <BotonOtra modo="cartas" onClick={getNewCard}>Otro reto</BotonOtra>
         </div>
       </div>

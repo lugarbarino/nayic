@@ -19,6 +19,11 @@ Sale del canvas de Claude "CAOS" (versión D de celu, de Lucía, + la versión d
 - **Inicio** (`Inicio.tsx`): logo, "Un dibujo, mil posibilidades" / "Cada aventura es única" y 3 tarjetas (Retos, Paletas, Dado) con su imagen asomando arriba. Celu en columna; compu con el logo a la izquierda. Entrada suave (se apaga con "reducir movimiento").
 - **Cada modo** usa `PantallaModo.tsx`: botón de volver arriba; selector de modos abajo en celu y arriba en compu; línea de ayuda. Sacar otro: tocar el resultado, deslizar a un costado (celu), barra espaciadora o botón "Otro reto / Otra paleta / Tirar otra vez" (compu). Colores de cada modo en `TEMAS`.
 - En Paletas se sacó el cambio "Franjas/Fichas": queda solo franjas. El cartel de marcadores no cambió.
+- **Animaciones al sacar otro** (CSS en `styles.css`; con "reducir movimiento" solo se funden, sin moverse):
+  - Retos: la carta sale a la izquierda girando y la nueva entra desde la derecha con un rebote chico. La carta siguiente se precarga antes, así nunca aparece a medias.
+  - Paletas: siempre hay 8 franjas. Los colores pasan al nuevo en ola, con un brillo suave; si la paleta tiene 4 colores, las otras 4 se achican hasta desaparecer.
+  - Dado: el número salta y se bambolea mientras pasan números al azar, con una sombra abajo, y al final cae con un rebote. Las 6 imágenes se precargan.
+  - En Retos y Dado la carta/número y la columna de texto tienen medidas fijas, para que nada se corra al cambiar.
 - La frase de las tarjetas usa la clase `texto-libre` (en `games/_shared/botones.css`) para poder bajar de renglón.
 
 ## Estructura

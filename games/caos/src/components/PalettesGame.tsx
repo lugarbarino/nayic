@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
+
+const FRANJAS = 8; // las paletas tienen 4 u 8 colores
 import { PantallaModo, BotonOtra, type Modo } from './PantallaModo';
 
 type Palette = {
@@ -674,6 +676,16 @@ export function PalettesGame({ onSelectMode, onVolver }: PalettesGameProps) {
     setTanda((t) => t + 1);
   };
 
+  // Al cambiar de paleta: un brillo suave recorre las franjas (con "reducir movimiento" solo cambian los colores)
+  const franjas = useRef<(HTMLButtonElement | null)[]>([]);
+  useEffect(() => {
+    if (!tanda || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    franjas.current.forEach((el, i) => el?.animate(
+      [{ filter: 'brightness(1)' }, { filter: 'brightness(1.35)' }, { filter: 'brightness(1)' }],
+      { duration: 520, delay: i * 45, easing: 'ease-out' },
+    ));
+  }, [tanda]);
+
   const handleColorClick = (color: string) => {
     setSelectedColor(color);
     setMarkerMatches(findClosestMarkers(color));
@@ -691,20 +703,39 @@ export function PalettesGame({ onSelectMode, onVolver }: PalettesGameProps) {
         ayudaCompu="También podés apretar la barra espaciadora para sacar otra"
       >
         <div className="resultado w-full flex flex-col items-center gap-4 md:gap-[22px]">
-          <p key={`nombre-${tanda}`} className="paleta-nombre m-0 font-['Capriola',sans-serif] text-[32px] md:text-[40px] leading-[1.2] text-center max-w-[340px] md:max-w-none">
-            {currentPalette.name}<span className="md:hidden">:</span>
-          </p>
-          <div key={`franjas-${tanda}`} className="flex w-[min(100%,350px)] md:w-[860px] h-[min(300px,36dvh)] md:h-[340px] rounded-[22px] md:rounded-[26px] overflow-hidden shadow-[0_16px_40px_rgba(0,0,0,.3)]">
-            {currentPalette.colors.map((color, index) => (
-              <button
-                key={index}
-                aria-label={`Ver marcadores parecidos a ${color}`}
-                className="franja flex-1 cursor-pointer"
-                style={{ backgroundColor: color, animationDelay: `${index * 45}ms` }}
-                title={color}
-                onClick={() => handleColorClick(color)}
-              />
-            ))}
+          {/* Alto fijo para 2 renglones en celu: la paleta no se corre si el nombre es largo */}
+          <div className="min-h-[77px] md:min-h-0 flex items-end justify-center">
+            <p key={`nombre-${tanda}`} className={`m-0 font-['Capriola',sans-serif] text-[32px] md:text-[40px] leading-[1.2] text-center max-w-[340px] md:max-w-none ${tanda ? 'paleta-nombre' : ''}`}>
+              {currentPalette.name}<span className="md:hidden">:</span>
+            </p>
+          </div>
+          {/* Siempre 8 franjas: al cambiar de paleta cada una pasa a su color nuevo en ola, de izquierda a derecha.
+              Si la paleta tiene 4 colores, las 4 que sobran se achican hasta desaparecer. */}
+          <div className="flex w-[min(100%,350px)] md:w-[860px] h-[min(300px,36dvh)] md:h-[340px] rounded-[22px] md:rounded-[26px] overflow-hidden shadow-[0_16px_40px_rgba(0,0,0,.3)]">
+            {Array.from({ length: FRANJAS }, (_, index) => {
+              const color = currentPalette.colors[index];
+              const ultimo = currentPalette.colors[currentPalette.colors.length - 1];
+              return (
+                <button
+                  key={index}
+                  ref={(el) => { franjas.current[index] = el; }}
+                  aria-label={color ? `Ver marcadores parecidos a ${color}` : undefined}
+                  aria-hidden={color ? undefined : true}
+                  tabIndex={color ? 0 : -1}
+                  disabled={!color}
+                  className="franja cursor-pointer min-w-0"
+                  style={{
+                    backgroundColor: color ?? ultimo,
+                    flexGrow: color ? 1 : 0.0001,
+                    flexBasis: 0,
+                    animationDelay: `${index * 45}ms`,
+                    transitionDelay: `${index * 45}ms, ${index * 45}ms, 0ms`,
+                  }}
+                  title={color}
+                  onClick={() => color && handleColorClick(color)}
+                />
+              );
+            })}
           </div>
           <p className="m-0 text-[18px] md:text-[20px] text-center"><span className="md:hidden">Tocá un color para ver sus marcadores</span><span className="hidden md:inline">Hacé click en un color para ver sus marcadores</span></p>
           <BotonOtra modo="paletas" centrado onClick={getNewPalette}>Otra paleta</BotonOtra>
