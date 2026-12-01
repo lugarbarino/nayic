@@ -401,10 +401,6 @@ import imgPattern11CodoSuperiorIzqLarge from "figma:asset/21ac69a828e4e4d132026e
 import imgPattern11CodoSuperiorDerLarge from "figma:asset/a4144e93ea84ac0bcd67ae4462acd72a15c53ee8.png";
 
 // Body patterns - Pattern 11 AGRANDADO (cookie effect)
-import imgPattern11VerticalLarge from "figma:asset/36f9e05bb6df341ab9fc5ffa2ed0e623a0804eb0.png";
-import imgPattern11HorizontalLarge from "figma:asset/fc0da95dc9e6b8c4d615190481337aae60731bf6.png";
-import imgPattern11CodoSuperiorIzqLarge from "figma:asset/21ac69a828e4e4d132026e1df8f1cf303ac15ce8.png";
-import imgPattern11CodoSuperiorDerLarge from "figma:asset/a4144e93ea84ac0bcd67ae4462acd72a15c53ee8.png";
 import imgPattern11CodoInferiorIzqLarge from "figma:asset/9054735cb4808caf01994679251aa0a57f96aa76.png";
 import imgPattern11CodoInferiorDerLarge from "figma:asset/13a9c9a96f480cb24c126ebfb423103880b2fb29.png";
 
@@ -741,6 +737,18 @@ function getCellSize(gameWidth: number): number {
   } else {
     return 60; // Mobile - aumentado a 60px
   }
+}
+
+// Medidas de la grilla: las casillas se estiran un poquito para que entren justas en la pantalla
+// (antes sobraba una franja a la derecha y abajo, y la víbora se veía cortada al cruzar el borde).
+// Ancho de casilla = ancho / columnas; alto de casilla = alto / filas (casi cuadradas).
+function medidasGrilla() {
+  const ancho = getGameWidth();
+  const alto = getPlayableHeight();
+  const base = getCellSize(ancho);
+  const cols = Math.max(4, Math.round(ancho / base));
+  const rows = Math.max(4, Math.round(alto / base));
+  return { cellW: ancho / cols, cellH: alto / rows, cols, rows };
 }
 
 function getPlayableHeight(): number {
@@ -1630,9 +1638,11 @@ export default function App() {
   
   // Estados para dimensiones responsive
   const [gameWidth, setGameWidth] = useState(() => getGameWidth());
-  const [cellSize, setCellSize] = useState(() => getCellSize(getGameWidth()));
-  const [gridCols, setGridCols] = useState(() => Math.floor(getGameWidth() / getCellSize(getGameWidth())));
-  const [gridRows, setGridRows] = useState(() => Math.floor(getPlayableHeight() / getCellSize(getGameWidth())));
+  // cellSize = ancho de cada casilla; cellH = alto (casi iguales, ver medidasGrilla)
+  const [cellSize, setCellSize] = useState(() => medidasGrilla().cellW);
+  const [cellH, setCellH] = useState(() => medidasGrilla().cellH);
+  const [gridCols, setGridCols] = useState(() => medidasGrilla().cols);
+  const [gridRows, setGridRows] = useState(() => medidasGrilla().rows);
 
   const [snake, setSnake] = useState<SnakeSegment[]>([
     { position: { x: 4, y: 4 }, pattern: 'head' }, // Head doesn't use pattern for rendering
@@ -1801,7 +1811,7 @@ export default function App() {
         const segment = snakeRef.current[i];
         if (segment) {
           const segmentX = segment.position.x * cellSize + cellSize / 2;
-          const segmentY = segment.position.y * cellSize + cellSize / 2 + TOP_OFFSET;
+          const segmentY = segment.position.y * cellH + cellH / 2 + TOP_OFFSET;
           
           // Create 10-15 particles per segment (more particles since they're smaller)
           const numParticles = 10 + Math.floor(Math.random() * 6);
@@ -1848,7 +1858,7 @@ export default function App() {
     }, totalDuration);
     
     animationTimeoutsRef.current.push(finalTimeout);
-  }, [cellSize]);
+  }, [cellSize, cellH]);
   
   // Keep snakeRef updated
   useEffect(() => {
@@ -1953,12 +1963,13 @@ export default function App() {
   useEffect(() => {
     const handleResize = () => {
       const newGameWidth = getGameWidth();
-      const newCellSize = getCellSize(newGameWidth);
-      const newGridCols = Math.floor(newGameWidth / newCellSize);
-      const newGridRows = Math.floor(getPlayableHeight() / newCellSize);
+      const m = medidasGrilla();
+      const newGridCols = m.cols;
+      const newGridRows = m.rows;
       
       setGameWidth(newGameWidth);
-      setCellSize(newCellSize);
+      setCellSize(m.cellW);
+      setCellH(m.cellH);
       setGridCols(newGridCols);
       setGridRows(newGridRows);
       setIsMobile(isTouchDevice()); // Detectar por capacidades táctiles
@@ -3469,7 +3480,7 @@ export default function App() {
                   width: `${foodSize}px`,
                   height: `${foodSize}px`,
                   left: `${food.position.x * cellSize + offset}px`,
-                  top: `${food.position.y * cellSize + topOffset + offset}px`,
+                  top: `${food.position.y * cellH + topOffset + offset}px`,
                   zIndex: 1
                 }}
               >
@@ -3486,7 +3497,7 @@ export default function App() {
                 width: `${cellSize * 0.899}px`, // Reducido 10% adicional: 0.99875 * 0.9 = 0.899
                 height: `${cellSize * 0.908}px`, // Reducido 10% adicional: 1.009375 * 0.9 = 0.908
                 left: `${lifeBonus.position.x * cellSize}px`,
-                top: `${lifeBonus.position.y * cellSize + (isMobile ? MOBILE_TOP_OFFSET : TOP_OFFSET)}px`,
+                top: `${lifeBonus.position.y * cellH + (isMobile ? MOBILE_TOP_OFFSET : TOP_OFFSET)}px`,
                 zIndex: 1,
                 animation: 'float-subtle 2.5s ease-in-out infinite'
               }}
@@ -3503,7 +3514,7 @@ export default function App() {
                 width: `${cellSize * 1.216125}px`, // Aumentado 15%: 1.0575 * 1.15 = 1.216125
                 height: `${cellSize * 1.2290625}px`, // Aumentado 15%: 1.06875 * 1.15 = 1.2290625
                 left: `${starBonus.position.x * cellSize}px`,
-                top: `${starBonus.position.y * cellSize + (isMobile ? MOBILE_TOP_OFFSET : TOP_OFFSET)}px`,
+                top: `${starBonus.position.y * cellH + (isMobile ? MOBILE_TOP_OFFSET : TOP_OFFSET)}px`,
                 zIndex: 1,
                 animation: 'float-subtle 2.5s ease-in-out infinite'
               }}
@@ -3520,7 +3531,7 @@ export default function App() {
                 width: `${cellSize * 1.216125}px`, // Aumentado 15%: 1.0575 * 1.15 = 1.216125
                 height: `${cellSize * 1.2290625}px`, // Aumentado 15%: 1.06875 * 1.15 = 1.2290625
                 left: `${bombBonus.position.x * cellSize}px`,
-                top: `${bombBonus.position.y * cellSize + (isMobile ? MOBILE_TOP_OFFSET : TOP_OFFSET)}px`,
+                top: `${bombBonus.position.y * cellH + (isMobile ? MOBILE_TOP_OFFSET : TOP_OFFSET)}px`,
                 zIndex: 1,
                 animation: 'float-subtle 2.5s ease-in-out infinite'
               }}
@@ -3538,7 +3549,7 @@ export default function App() {
                 width: `${cellSize * 1.8}px`,
                 height: `${cellSize * 1.8}px`,
                 left: `${cactus.position.x * cellSize - cellSize * (1.8 - 1) / 2}px`,
-                top: `${cactus.position.y * cellSize - cellSize * (1.8 - 1) / 2 + (isMobile ? MOBILE_TOP_OFFSET : TOP_OFFSET)}px`,
+                top: `${cactus.position.y * cellH - cellSize * (1.8 - 1) / 2 + (isMobile ? MOBILE_TOP_OFFSET : TOP_OFFSET)}px`,
                 zIndex: 1
               }}
             >
@@ -3554,7 +3565,7 @@ export default function App() {
                 width: `${cellSize * 1.8}px`,
                 height: `${cellSize * 1.8}px`,
                 left: `${hole.position.x * cellSize - cellSize * (1.8 - 1) / 2}px`,
-                top: `${hole.position.y * cellSize - cellSize * (1.8 - 1) / 2 + (isMobile ? MOBILE_TOP_OFFSET : TOP_OFFSET)}px`,
+                top: `${hole.position.y * cellH - cellSize * (1.8 - 1) / 2 + (isMobile ? MOBILE_TOP_OFFSET : TOP_OFFSET)}px`,
                 zIndex: 1
               }}
             >
@@ -3570,7 +3581,7 @@ export default function App() {
                 width: `${cellSize * 1.3455}px`, // Aumentado 30%: 1.035 * 1.30 = 1.3455
                 height: `${cellSize * 1.3455}px`, // Aumentado 30%: 1.035 * 1.30 = 1.3455
                 left: `${clockBonus.position.x * cellSize}px`,
-                top: `${clockBonus.position.y * cellSize + (isMobile ? MOBILE_TOP_OFFSET : TOP_OFFSET)}px`,
+                top: `${clockBonus.position.y * cellH + (isMobile ? MOBILE_TOP_OFFSET : TOP_OFFSET)}px`,
                 zIndex: 1,
                 animation: 'float-subtle 2.5s ease-in-out infinite'
               }}
@@ -3587,7 +3598,7 @@ export default function App() {
                 width: `${cellSize * 1.035}px`,
                 height: `${cellSize * 1.035}px`,
                 left: `${bottleBonus.position.x * cellSize}px`,
-                top: `${bottleBonus.position.y * cellSize + (isMobile ? MOBILE_TOP_OFFSET : TOP_OFFSET)}px`,
+                top: `${bottleBonus.position.y * cellH + (isMobile ? MOBILE_TOP_OFFSET : TOP_OFFSET)}px`,
                 zIndex: 1,
                 animation: 'float-subtle 2.5s ease-in-out infinite'
               }}
@@ -3604,7 +3615,7 @@ export default function App() {
                 width: `${cellSize * 2.07}px`,
                 height: `${cellSize * 2.07}px`,
                 left: `${cookieBonus.position.x * cellSize - cellSize * (2.07 - 1) / 2}px`,
-                top: `${cookieBonus.position.y * cellSize - cellSize * (2.07 - 1) / 2 + (isMobile ? MOBILE_TOP_OFFSET : TOP_OFFSET)}px`,
+                top: `${cookieBonus.position.y * cellH - cellSize * (2.07 - 1) / 2 + (isMobile ? MOBILE_TOP_OFFSET : TOP_OFFSET)}px`,
                 zIndex: 1,
                 animation: 'float-subtle 2.5s ease-in-out infinite'
               }}
@@ -3636,9 +3647,9 @@ export default function App() {
                   className="absolute"
                   style={{
                     left: `${pos.x * cellSize}px`,
-                    top: `${pos.y * cellSize + (isMobile ? MOBILE_TOP_OFFSET : TOP_OFFSET)}px`,
+                    top: `${pos.y * cellH + (isMobile ? MOBILE_TOP_OFFSET : TOP_OFFSET)}px`,
                     width: `${cellSize}px`,
-                    height: `${cellSize}px`,
+                    height: `${cellH}px`,
                     zIndex: 10 + snake.length - index,
                     filter: hasWaveAnimation 
                       ? (animationColorTheme === 'golden'
@@ -3682,9 +3693,9 @@ export default function App() {
                   className="absolute"
                   style={{
                     left: `${pos.x * cellSize}px`,
-                    top: `${pos.y * cellSize + (isMobile ? MOBILE_TOP_OFFSET : TOP_OFFSET)}px`,
+                    top: `${pos.y * cellH + (isMobile ? MOBILE_TOP_OFFSET : TOP_OFFSET)}px`,
                     width: `${cellSize}px`,
-                    height: `${cellSize}px`,
+                    height: `${cellH}px`,
                     zIndex: 10 + snake.length - index,
                     filter: hasWaveAnimation 
                       ? (animationColorTheme === 'golden'
@@ -3726,9 +3737,9 @@ export default function App() {
                   className="absolute"
                   style={{
                     left: `${pos.x * cellSize}px`,
-                    top: `${pos.y * cellSize + (isMobile ? MOBILE_TOP_OFFSET : TOP_OFFSET)}px`,
+                    top: `${pos.y * cellH + (isMobile ? MOBILE_TOP_OFFSET : TOP_OFFSET)}px`,
                     width: `${cellSize}px`,
-                    height: `${cellSize}px`,
+                    height: `${cellH}px`,
                     zIndex: 10 + snake.length - index,
                     filter: hasWaveAnimation 
                       ? (animationColorTheme === 'golden'
