@@ -145,13 +145,7 @@ export default function AjustesScreen({ onClose, gameMode, onGameModeChange, onO
       <div className="absolute content-stretch flex flex-col items-start left-[calc(50%-0.31px)] top-[calc(50%-381px)] translate-x-[-50%] translate-y-[-50%] w-[356.381px]">
       </div>
       <div className="absolute h-[120px] left-[calc(50%-0.36px)] overflow-clip top-[calc(50%-278px)] translate-x-[-50%] translate-y-[-50%] w-[282.273px]">
-        <div className="absolute h-[106.181px] left-[calc(50%-0.68px)] top-[calc(50%-0.43px)] translate-x-[-50%] translate-y-[-50%] w-[250.51px]" data-name="Vector">
-          <div className="absolute inset-[-5.54%_-2.35%]">
-            <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 262.273 117.944">
-              <path d={svgPaths.p1e523f00} fill="var(--fill-0, #225953)" id="Vector" stroke="var(--stroke-0, white)" strokeWidth="5.88127" />
-            </svg>
-          </div>
-        </div>
+      {/* (acá había una silueta con borde blanco del logo viejo: se sacó, el logo nuevo no la usa) */}
         <div className="absolute h-[130.024px] left-[calc(50%-1.18px)] top-[calc(50%-0.11px)] translate-x-[-50%] translate-y-[-50%] w-[273.029px]" data-name="1">
           <div className="absolute inset-0 overflow-hidden pointer-events-none">
             <img alt="" className="absolute h-[209.98%] left-[0.68%] max-w-none top-[-58.66%] w-full" src={img1} />

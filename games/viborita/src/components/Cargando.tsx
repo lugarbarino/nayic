@@ -20,13 +20,7 @@ import imgPattern0Gema from "../assets/comida/gema-0.webp";
 function Frame() {
   return (
     <div className="absolute h-[146.242px] left-[calc(50%-3.5px)] overflow-clip top-[calc(50%-82.38px)] translate-x-[-50%] translate-y-[-50%] w-[344px]">
-      <div className="absolute h-[129.4px] left-[calc(50%-0.82px)] top-[calc(50%-0.53px)] translate-x-[-50%] translate-y-[-50%] w-[305.292px]" data-name="Vector">
-        <div className="absolute inset-[-5.54%_-2.35%]">
-          <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 320 144">
-            <path d={svgPaths.p3fee790} fill="var(--fill-0, #225953)" id="Vector" stroke="var(--stroke-0, white)" strokeWidth="7.16738" />
-          </svg>
-        </div>
-      </div>
+      {/* (acá había una silueta con borde blanco del logo viejo: se sacó, el logo nuevo no la usa) */}
       <div className="absolute h-[158.457px] left-[calc(50%-1.43px)] top-[calc(50%-0.14px)] translate-x-[-50%] translate-y-[-50%] w-[332.734px]" data-name="1">
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           <img alt="" className="absolute h-[209.98%] left-[0.68%] max-w-none top-[-58.66%] w-full" src={img1} />
