@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { NavigationButtons } from './NavigationButtons';
+import { PantallaModo, BotonOtra, type Modo } from './PantallaModo';
 import img24661 from '../assets/retos/fuera-de-las-lineas.webp';
 import img24662 from '../assets/retos/combina.webp';
 import img24663 from '../assets/retos/modo-fantasma.webp';
@@ -40,7 +40,8 @@ type CardData = {
 };
 
 type CardsGameProps = {
-  onSelectMode: (mode: 'cartas' | 'paletas' | 'dados') => void;
+  onSelectMode: (mode: Modo) => void;
+  onVolver: () => void;
 };
 
 const cards: CardData[] = [
@@ -206,7 +207,7 @@ const cards: CardData[] = [
   }
 ];
 
-export function CardsGame({ onSelectMode }: CardsGameProps) {
+export function CardsGame({ onSelectMode, onVolver }: CardsGameProps) {
   const [currentCard, setCurrentCard] = useState<CardData>(() => {
     const randomIndex = Math.floor(Math.random() * cards.length);
     return cards[randomIndex];
@@ -223,48 +224,26 @@ export function CardsGame({ onSelectMode }: CardsGameProps) {
   };
 
   return (
-    <div className="relative size-full overflow-y-auto flex flex-col" data-name="Cartas" style={{ backgroundImage: 'linear-gradient(180.031deg, rgb(53, 38, 57) 15.278%, rgb(176, 113, 192) 99.963%)' }}>
-      {/* Title */}
-      <p className="font-['Capriola:Regular',sans-serif] leading-[32px] sm:leading-[32px] md:leading-[31.146px] lg:leading-[36px] not-italic text-[24px] sm:text-[28px] md:text-[28px] lg:text-[32.344px] xl:text-[36px] text-center text-white pt-6 sm:pt-8 md:pt-12 lg:pt-16 px-4 flex-shrink-0">
-        Tu reto es:
-      </p>
-
-      {/* Card Display */}
-      <div className="flex-1 flex flex-col items-center justify-start px-4 pt-4 sm:pt-6 md:pt-8 lg:pt-10 pb-[120px] sm:pb-[130px] md:pb-[150px] lg:pb-[180px]">
-        <div 
-          className={`w-[300px] h-[302px] sm:w-[320px] sm:h-[322px] md:w-[313.439px] md:h-[316.738px] lg:w-[350px] lg:h-[353px] xl:w-[380px] xl:h-[384px] mb-4 sm:mb-5 md:mb-6 lg:mb-8 transition-all duration-300 cursor-pointer hover:scale-105 flex-shrink-0 ${ 
-            isAnimating ? 'opacity-0 scale-95' : 'opacity-100 scale-100'
-          }`} 
-          data-name="Card"
-          onClick={getNewCard}
-        >
-          <div className="relative size-full overflow-hidden rounded-lg">
-            <img 
-              alt="" 
-              className="w-full h-full object-contain" 
-              src={currentCard.image} 
-            />
-          </div>
+    <PantallaModo
+      modo="cartas"
+      onSelectMode={onSelectMode}
+      onVolver={onVolver}
+      onOtra={getNewCard}
+      ayudaCelu="Deslizá o tocá la carta para sacar otra"
+      ayudaCompu="Hacé click en la carta o apretá la barra espaciadora para sacar otra"
+    >
+      <div className={`resultado flex flex-col md:flex-row items-center justify-center gap-3.5 md:gap-16 transition-opacity duration-300 ${isAnimating ? 'opacity-0' : 'opacity-100'}`}>
+        <p className="md:hidden m-0 font-['Capriola',sans-serif] text-[32px] text-[#d7c1e8]">Tu reto es:</p>
+        <button onClick={getNewCard} aria-label="Sacar otro reto" className="w-[min(290px,74vw)] h-[min(290px,74vw,38dvh)] md:w-[420px] md:h-[420px] transition-transform hover:scale-[1.03]">
+          <img alt={currentCard.title} className="w-full h-full object-contain" src={currentCard.image} />
+        </button>
+        <div className="flex flex-col items-center md:items-start gap-4 max-w-[420px] text-center md:text-left">
+          <p className="hidden md:block m-0 font-['Capriola',sans-serif] text-[40px] text-[#d7c1e8]">Tu reto es:</p>
+          <p className="hidden md:block m-0 font-['Capriola',sans-serif] text-[34px]">{currentCard.title}</p>
+          <p className="m-0 text-[18px] md:text-[22px] leading-[1.4]">{currentCard.instruction}</p>
+          <BotonOtra modo="cartas" onClick={getNewCard}>Otro reto</BotonOtra>
         </div>
-        
-        {/* Card Instruction */}
-        <p 
-          className={`font-['SF_Pro:Italic',sans-serif] italic leading-[24px] text-[20px] text-center text-[#dedede] max-w-[280px] sm:max-w-[300px] md:max-w-[313.439px] lg:max-w-[400px] xl:max-w-[450px] mx-auto transition-all duration-300 ${ 
-            isAnimating ? 'opacity-0 translate-y-2' : 'opacity-100 translate-y-0'
-          }`}
-        >
-          {currentCard.instruction}
-        </p>
       </div>
-
-      {/* Buttons */}
-      <div className="fixed left-1/2 bottom-4 sm:bottom-6 md:bottom-8 lg:bottom-12 xl:bottom-16 translate-x-[-50%] z-10">
-        <NavigationButtons 
-          currentMode="cartas"
-          onSelectMode={onSelectMode}
-          onActiveAction={getNewCard}
-        />
-      </div>
-    </div>
+    </PantallaModo>
   );
 }

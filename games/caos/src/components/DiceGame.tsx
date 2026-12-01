@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { NavigationButtons } from './NavigationButtons';
+import { PantallaModo, BotonOtra, type Modo } from './PantallaModo';
 import imgNumber1 from "../assets/numeros/1.webp";
 import imgNumber2 from "../assets/numeros/2.webp";
 import imgNumber3 from "../assets/numeros/3.webp";
@@ -16,7 +16,8 @@ type CardType = {
 };
 
 type DiceGameProps = {
-  onSelectMode: (mode: 'cartas' | 'paletas' | 'dados') => void;
+  onSelectMode: (mode: Modo) => void;
+  onVolver: () => void;
 };
 
 type ChallengeCategory = {
@@ -179,7 +180,7 @@ const allChallenges: Challenge[] = [
   }
 ];
 
-export function DiceGame({ onSelectMode }: DiceGameProps) {
+export function DiceGame({ onSelectMode, onVolver }: DiceGameProps) {
   // Inicializar con una consigna aleatoria desde el principio
   const [diceValue, setDiceValue] = useState(Math.floor(Math.random() * 6) + 1);
   const [isRolling, setIsRolling] = useState(false);
@@ -224,61 +225,32 @@ export function DiceGame({ onSelectMode }: DiceGameProps) {
   };
 
   return (
-    <div className="bg-gradient-to-b from-[#15402e] relative size-full to-[#81bca3] overflow-y-auto flex flex-col" data-name="Dados">
-      {/* Title */}
-      <p className="font-['Capriola:Regular',sans-serif] leading-[32px] sm:leading-[32px] md:leading-[31.146px] lg:leading-[36px] not-italic text-[24px] sm:text-[28px] md:text-[28px] lg:text-[32.344px] xl:text-[36px] text-center text-white pt-4 sm:pt-6 md:pt-8 lg:pt-12 px-4 flex-shrink-0">
-        Tu número es:
-      </p>
-
-      {/* Dice Image */}
-      <div className="flex items-center justify-center py-2 sm:py-4 md:py-6 lg:py-8 flex-shrink-0">
-        <div 
-          className="h-[240px] w-[240px] sm:h-[280px] sm:w-[280px] md:h-[320px] md:w-[320px] lg:h-[400px] lg:w-[400px] xl:h-[438px] xl:w-[438px] cursor-pointer hover:scale-105 transition-transform flex items-center justify-center"
-          onClick={rollDice}
-        >
-          <img 
-            alt={`Dado mostrando ${diceValue}`} 
-            className={`max-h-full max-w-full object-contain pointer-events-none ${isRolling ? 'animate-bounce' : ''}`}
-            src={getDiceImage()} 
-          />
-        </div>
-      </div>
-
-      {/* Instructions Section - Scrollable */}
-      <div className="flex-1 flex items-start justify-center px-4 pb-[120px] sm:pb-[130px] md:pb-[150px] lg:pb-[180px] overflow-y-auto">
-        <div className="w-full max-w-[400px] md:max-w-[500px] lg:max-w-[600px] xl:max-w-[700px]">
-          {currentChallenge && (
-            <div className="animate-fade-in">
-              {currentChallenge.type === 'numbered' && currentChallenge.options && diceValue > 0 && (
-                <div className="text-center">
-                  <h3 className="font-['SF_Pro:Bold',sans-serif] font-bold text-[24px] sm:text-[22px] md:text-[24px] lg:text-[28px] xl:text-[32px] text-white mb-2 sm:mb-3 md:mb-4 lg:mb-6">
-                    {currentChallenge.title}
-                  </h3>
-                  <p className="font-['SF_Pro:Italic',sans-serif] italic leading-[24px] text-[20px] text-[#dedede]">
-                    {currentChallenge.options[diceValue - 1]}
-                  </p>
-                </div>
-              )}
-              {currentChallenge.type === 'single' && (
-                <div className="text-center">
-                  <p className="font-['SF_Pro:Italic',sans-serif] italic leading-[24px] text-[20px] text-[#dedede]">
-                    {currentChallenge.text}
-                  </p>
-                </div>
-              )}
-            </div>
+    <PantallaModo
+      modo="dados"
+      onSelectMode={onSelectMode}
+      onVolver={onVolver}
+      onOtra={rollDice}
+      ayudaCelu="Deslizá o tocá el número para tirar otra vez"
+      ayudaCompu="Hacé click en el número o apretá la barra espaciadora para tirar otra vez"
+    >
+      <div className="resultado flex flex-col md:flex-row items-center justify-center gap-3.5 md:gap-16">
+        <p className="md:hidden m-0 font-['Capriola',sans-serif] text-[32px] text-[#703811]">Tu número es:</p>
+        <button onClick={rollDice} aria-label="Tirar otra vez" className="w-[min(240px,62vw)] h-[min(300px,40dvh)] md:w-[340px] md:h-[440px] flex items-center justify-center transition-transform hover:scale-[1.03]">
+          <img alt={`Número ${diceValue}`} className={`max-h-full max-w-full object-contain pointer-events-none ${isRolling ? 'animate-bounce' : ''}`} src={getDiceImage()} />
+        </button>
+        <div className={`flex flex-col items-center md:items-start gap-3 max-w-[420px] text-center md:text-left transition-opacity duration-200 ${isRolling ? 'opacity-0' : 'opacity-100'}`}>
+          <p className="hidden md:block m-0 font-['Capriola',sans-serif] text-[40px] text-[#703811]">Tu número es:</p>
+          {currentChallenge.type === 'numbered' && currentChallenge.options ? (
+            <>
+              <p className="m-0 font-['Capriola',sans-serif] text-[22px] md:text-[30px] text-[#703811]">{currentChallenge.title}</p>
+              <p className="m-0 text-[18px] md:text-[24px] leading-[1.4] text-[#4a250b]">{currentChallenge.options[diceValue - 1]}</p>
+            </>
+          ) : (
+            <p className="m-0 text-[18px] md:text-[24px] leading-[1.4] text-[#703811]">{currentChallenge.text}</p>
           )}
+          <BotonOtra modo="dados" onClick={rollDice} icono="dado">Tirar otra vez</BotonOtra>
         </div>
       </div>
-
-      {/* Buttons */}
-      <div className="fixed left-1/2 bottom-4 sm:bottom-6 md:bottom-8 lg:bottom-12 xl:bottom-16 translate-x-[-50%] z-10">
-        <NavigationButtons 
-          currentMode="dados"
-          onSelectMode={onSelectMode}
-          onActiveAction={rollDice}
-        />
-      </div>
-    </div>
+    </PantallaModo>
   );
 }

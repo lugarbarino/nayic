@@ -1,35 +1,24 @@
 import { useState } from 'react';
-import Paletas from './components/PaletasDiseno';
+import { Inicio } from './components/Inicio';
 import { DiceGame } from './components/DiceGame';
 import { CardsGame } from './components/CardsGame';
 import { PalettesGame } from './components/PalettesGame';
+import type { Modo } from './components/PantallaModo';
 import { pantallaCompletaAlJugar } from '../../_shared/pantalla-completa';
 
-type GameMode = 'menu' | 'cartas' | 'paletas' | 'dados';
+type Pantalla = 'menu' | Modo;
 
 export default function App() {
-  const [gameMode, setGameMode] = useState<GameMode>('menu');
+  const [pantalla, setPantalla] = useState<Pantalla>('menu');
 
-  const handleSelectMode = (mode: 'cartas' | 'paletas' | 'dados') => {
+  const elegirModo = (modo: Modo) => {
     pantallaCompletaAlJugar(); // en celular: sin barras del navegador
-    setGameMode(mode);
+    setPantalla(modo);
   };
+  const volver = () => setPantalla('menu');
 
-  if (gameMode === 'menu') {
-    return <Paletas onSelectMode={handleSelectMode} />;
-  }
-
-  if (gameMode === 'dados') {
-    return <DiceGame onSelectMode={handleSelectMode} />;
-  }
-
-  if (gameMode === 'cartas') {
-    return <CardsGame onSelectMode={handleSelectMode} />;
-  }
-
-  if (gameMode === 'paletas') {
-    return <PalettesGame onSelectMode={handleSelectMode} />;
-  }
-
-  return null;
+  if (pantalla === 'dados') return <DiceGame onSelectMode={elegirModo} onVolver={volver} />;
+  if (pantalla === 'cartas') return <CardsGame onSelectMode={elegirModo} onVolver={volver} />;
+  if (pantalla === 'paletas') return <PalettesGame onSelectMode={elegirModo} onVolver={volver} />;
+  return <Inicio onSelectMode={elegirModo} />;
 }

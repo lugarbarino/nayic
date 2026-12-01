@@ -149,3 +149,14 @@ html, body, #root {
 @media (prefers-reduced-motion: reduce) {
   .franja, .ficha, .paleta-nombre { animation: none; }
 }
+
+/* ===== Diseño D (dic 2026): entradas =====
+   Inicio: el logo aparece y las tarjetas suben en cascada. En cada modo el resultado aparece suave. */
+.inicio-logo { animation: caos-aparece .7s cubic-bezier(.2,.7,.2,1) both; }
+.inicio-tarjeta { animation: caos-sube .6s cubic-bezier(.2,.8,.25,1.1) .25s both; }
+.resultado { animation: caos-aparece .45s ease-out both; }
+@keyframes caos-aparece { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes caos-sube { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .inicio-logo, .inicio-tarjeta, .resultado { animation: none; }
+}

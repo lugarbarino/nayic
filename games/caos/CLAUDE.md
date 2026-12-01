@@ -3,10 +3,10 @@
 Ver primero el `CLAUDE.md` de la raíz del repo. Este archivo cubre solo lo propio de CAOS.
 
 ## Qué es
-Herramienta de juego para dibujar: tres botones al pie dan algo al azar.
+Herramienta de juego para dibujar: desde el inicio se elige un modo y da algo al azar.
 - **Retos**: una carta con un desafío ("Modo noche", "Pasado por agua", "Navidad"…).
-- **Paletas**: una paleta de colores con nombre ("Constructivismo"…), se puede cambiar.
-- **Números**: un número del 1 al 6 con una consigna ("Nivel de detalle"…).
+- **Paletas**: una paleta de colores con nombre ("Constructivismo"…). Tocando un color se ven marcadores parecidos.
+- **Dado** (antes "Números"): un número del 1 al 6 con una consigna ("Nivel de detalle"…).
 Se publica en `/caos/`.
 
 ## Estado
@@ -14,11 +14,19 @@ Se publica en `/caos/`.
 - Se sacaron 3 imports que no se usaban.
 - Peso de imágenes: 37 MB → 2,8 MB.
 
+## Diseño "D" (dic 2026)
+Sale del canvas de Claude "CAOS" (versión D de celu, de Lucía, + la versión de compu).
+- **Inicio** (`Inicio.tsx`): logo, "Un dibujo, mil posibilidades" / "Cada aventura es única" y 3 tarjetas (Retos, Paletas, Dado) con su imagen asomando arriba. Celu en columna; compu con el logo a la izquierda. Entrada suave (se apaga con "reducir movimiento").
+- **Cada modo** usa `PantallaModo.tsx`: botón de volver arriba; selector de modos abajo en celu y arriba en compu; línea de ayuda. Sacar otro: tocar el resultado, deslizar a un costado (celu), barra espaciadora o botón "Otro reto / Otra paleta / Tirar otra vez" (compu). Colores de cada modo en `TEMAS`.
+- En Paletas se sacó el cambio "Franjas/Fichas": queda solo franjas. El cartel de marcadores no cambió.
+- La frase de las tarjetas usa la clase `texto-libre` (en `games/_shared/botones.css`) para poder bajar de renglón.
+
 ## Estructura
 ```
 assets-src/          originales PNG (NO se publican)
   retos/             32 cartas de retos (nombre = texto de la carta)
   numeros/           1.png … 6.png
+  inicio/            paletas.png y dado.png (imágenes de las tarjetas del inicio)
   logo-caos.png
   tamanos.json
 public/              favicon.png y og.jpg
@@ -27,17 +35,16 @@ src/
   components/
     CardsGame.tsx        modo Retos (lista de retos y sus textos)
     PalettesGame.tsx     modo Paletas (lista de paletas)
-    DiceGame.tsx         modo Números
-    NavigationButtons.tsx  los 3 botones del pie
-    ResponsiveLogo.tsx, IconoPaletas.tsx, PaletasDiseno.tsx
-  svg/                trazos vectoriales de íconos
+    DiceGame.tsx         modo Dado
+    Inicio.tsx           pantalla de inicio
+    PantallaModo.tsx     marco común de los 3 modos (volver, selector, ayuda, gestos)
   styles.css          Tailwind + fuentes compartidas + tema
 ```
 
 ## Cómo se trabaja
 - Probar: `cd games/caos && npm install && npm run dev`.
 - Agregar un reto: poner la imagen en `assets-src/retos/`, desde la raíz `npm run optimize -- games/caos`, y sumarlo en `CardsGame.tsx` con su texto.
-- Librerías: React, `clsx` y Tailwind.
+- Librerías: React y Tailwind (`clsx` quedó en package.json pero ya no se usa).
 
 ## Pendientes / ideas
-- En pantallas bajas (≈600px de alto) los 3 botones del pie tapan la bajada "para que cada dibujo sea una aventura distinta" (ya pasaba en Figma).
+- Colores reales de marcadores (Copic + Ohuhu) sin cambiar la lógica: faltan los PDF de Ohuhu.

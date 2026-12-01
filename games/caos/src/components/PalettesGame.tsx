@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { NavigationButtons } from './NavigationButtons';
+import { PantallaModo, BotonOtra, type Modo } from './PantallaModo';
 
 type Palette = {
   name: string;
@@ -7,7 +7,8 @@ type Palette = {
 };
 
 type PalettesGameProps = {
-  onSelectMode: (mode: 'cartas' | 'paletas' | 'dados') => void;
+  onSelectMode: (mode: Modo) => void;
+  onVolver: () => void;
 };
 
 type MarkerMatch = {
@@ -653,22 +654,13 @@ function findClosestMarkers(hexColor: string): MarkerMatch[] {
   return allDistances.slice(0, 3).map(item => item.marker);
 }
 
-// Vista de la paleta: franjas (tira de colores de arriba a abajo) o fichas (muestras con el marcador más parecido).
-// Se recuerda la última elegida en este navegador.
-type Vista = 'franjas' | 'fichas';
-const CLAVE_VISTA = 'caos-vista-paleta';
-function vistaGuardada(): Vista {
-  try { return localStorage.getItem(CLAVE_VISTA) === 'fichas' ? 'fichas' : 'franjas'; } catch { return 'franjas'; }
-}
-
-export function PalettesGame({ onSelectMode }: PalettesGameProps) {
+export function PalettesGame({ onSelectMode, onVolver }: PalettesGameProps) {
   const [currentPalette, setCurrentPalette] = useState<Palette>(() => {
     const randomIndex = Math.floor(Math.random() * palettes.length);
     return palettes[randomIndex];
   });
   // Cambia en cada paleta nueva: hace que las franjas/fichas vuelvan a entrar animadas
   const [tanda, setTanda] = useState(0);
-  const [vista, setVista] = useState<Vista>(vistaGuardada);
   const [selectedColor, setSelectedColor] = useState<string | null>(null);
   const [markerMatches, setMarkerMatches] = useState<MarkerMatch[]>([]);
 
@@ -682,181 +674,106 @@ export function PalettesGame({ onSelectMode }: PalettesGameProps) {
     setTanda((t) => t + 1);
   };
 
-  const cambiarVista = (v: Vista) => {
-    setVista(v);
-    setTanda((t) => t + 1);
-    try { localStorage.setItem(CLAVE_VISTA, v); } catch { /* sin almacenamiento: no pasa nada */ }
-  };
-
   const handleColorClick = (color: string) => {
     setSelectedColor(color);
     setMarkerMatches(findClosestMarkers(color));
   };
 
   return (
-    <div className="bg-gradient-to-b from-[#093641] relative size-full to-[#41a59f] overflow-y-auto flex flex-col" data-name="Paletas">
-      {/* Title */}
-      <p className="font-['Capriola:Regular',sans-serif] leading-[32px] sm:leading-[32px] md:leading-[31.146px] lg:leading-[36px] not-italic text-[24px] sm:text-[28px] md:text-[28px] lg:text-[32.344px] xl:text-[36px] text-center text-white pt-6 sm:pt-8 md:pt-12 lg:pt-16 px-4 flex-shrink-0">
-        Paleta de color:
-      </p>
-
-      {/* Palette Name */}
-      <p
-        key={`nombre-${tanda}`}
-        className="paleta-nombre font-['SF_Pro:Italic',sans-serif] italic leading-[24px] text-[20px] text-center text-[#dedede] pt-4 sm:pt-5 md:pt-6 px-4 flex-shrink-0"
+    <>
+      <PantallaModo
+        modo="paletas"
+        onSelectMode={onSelectMode}
+        onVolver={onVolver}
+        onOtra={getNewPalette}
+        pausado={!!selectedColor}
+        ayudaCelu="Deslizá para sacar otra paleta"
+        ayudaCompu="También podés apretar la barra espaciadora para sacar otra"
       >
-        {currentPalette.name}
-      </p>
-
-      {/* Selector de vista */}
-      <div className="flex justify-center pt-4 flex-shrink-0" role="group" aria-label="Cómo ver la paleta">
-        <div className="flex rounded-full bg-black/20 p-1">
-          {(['franjas', 'fichas'] as Vista[]).map((v) => (
-            <button
-              key={v}
-              onClick={() => cambiarVista(v)}
-              aria-pressed={vista === v}
-              className={`min-h-[36px] px-4 rounded-full text-[14px] font-['SF_Pro:Bold',sans-serif] font-bold transition-colors ${
-                vista === v ? 'bg-white text-[#093641]' : 'text-white/80 hover:text-white'
-              }`}
-            >
-              {v === 'franjas' ? 'Franjas' : 'Fichas'}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Colores */}
-      <div className="flex-1 flex items-start justify-center px-4 pt-4 sm:pt-6 md:pt-8 pb-[120px] sm:pb-[130px] md:pb-[150px] lg:pb-[180px]">
-        <div className="w-full max-w-[350px] md:max-w-[400px] lg:max-w-[450px] xl:max-w-[500px]">
-          {vista === 'franjas' ? (
-            <div
-              key={`franjas-${tanda}`}
-              className="flex h-[clamp(220px,40dvh,380px)] rounded-[20px] overflow-hidden shadow-lg"
-            >
-              {currentPalette.colors.map((color, index) => (
-                <button
-                  key={index}
-                  aria-label={`Ver marcadores parecidos a ${color}`}
-                  className="franja flex-1 cursor-pointer"
-                  style={{ backgroundColor: color, animationDelay: `${index * 45}ms` }}
-                  title={color}
-                  onClick={() => handleColorClick(color)}
-                />
-              ))}
-            </div>
-          ) : (
-            <div key={`fichas-${tanda}`} className={`grid gap-[8px] sm:gap-[10px] md:gap-[12px] ${currentPalette.colors.length <= 4 ? "grid-cols-2 max-w-[300px] mx-auto" : "grid-cols-4"}`}>
-              {currentPalette.colors.map((color, index) => {
-                const parecido = findClosestMarkers(color)[0];
-                return (
-                  <button
-                    key={index}
-                    aria-label={`Ver marcadores parecidos a ${color}`}
-                    className="ficha bg-white rounded-[12px] p-[5px] pb-[7px] shadow-lg cursor-pointer text-left"
-                    style={{ animationDelay: `${index * 55}ms` }}
-                    title={color}
-                    onClick={() => handleColorClick(color)}
-                  >
-                    <span className="block rounded-[8px] aspect-[1/1.1]" style={{ backgroundColor: color }} />
-                    {parecido && (
-                      <span className="block mt-[5px] text-[10px] sm:text-[11px] leading-[1.2] px-[2px] text-[#333] font-['SF_Pro:Bold',sans-serif] font-bold truncate">
-                        {parecido.brand} {parecido.code}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          )}
-
-          {/* Change Palette Button */}
-          <button
-            onClick={getNewPalette}
-            className="mt-6 sm:mt-8 md:mt-10 w-full rounded-[16px] py-3 sm:py-4 px-6 flex items-center justify-center gap-3 transition-transform duration-300 hover:scale-105 active:scale-95"
-          >
-            <svg className="w-5 h-5 sm:w-6 sm:h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-            </svg>
-            <span className="font-['SF_Pro:Bold',sans-serif] font-bold text-white text-[16px] sm:text-[18px]">
-              Cambiar paleta
-            </span>
-          </button>
-        </div>
-      </div>
-
-      {/* Buttons */}
-      <div className="fixed left-1/2 bottom-4 sm:bottom-6 md:bottom-8 lg:bottom-12 xl:bottom-16 translate-x-[-50%] z-10">
-        <NavigationButtons 
-          currentMode="paletas"
-          onSelectMode={onSelectMode}
-          onActiveAction={getNewPalette}
-        />
-      </div>
-
-      {/* Marker Matches Modal */}
-      {selectedColor && (
-        <>
-          {/* Overlay */}
-          <div 
-            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-20"
-            onClick={() => setSelectedColor(null)}
-          />
-          
-          {/* Modal */}
-          <div className="fixed left-1/2 top-1/2 translate-x-[-50%] translate-y-[-50%] bg-[#1a1a2e] rounded-[20px] p-[20px] sm:p-[25px] md:p-[30px] max-w-[350px] sm:max-w-[400px] md:max-w-[450px] w-[90%] shadow-2xl z-30 max-h-[80vh] overflow-y-auto">
-            <div className="flex justify-between items-center mb-[12px] sm:mb-[15px] md:mb-[18px]">
-              <p className="font-['SF_Pro_Display:Regular',sans-serif] text-[16px] sm:text-[18px] md:text-[20px] text-white font-semibold">
-                Marcadores similares
-              </p>
+        <div className="resultado w-full flex flex-col items-center gap-4 md:gap-[22px]">
+          <p key={`nombre-${tanda}`} className="paleta-nombre m-0 font-['Capriola',sans-serif] text-[32px] md:text-[40px] leading-[1.2] text-center max-w-[340px] md:max-w-none">
+            {currentPalette.name}<span className="md:hidden">:</span>
+          </p>
+          <div key={`franjas-${tanda}`} className="flex w-[min(100%,350px)] md:w-[860px] h-[min(300px,36dvh)] md:h-[340px] rounded-[22px] md:rounded-[26px] overflow-hidden shadow-[0_16px_40px_rgba(0,0,0,.3)]">
+            {currentPalette.colors.map((color, index) => (
               <button
-                onClick={() => setSelectedColor(null)}
-                className="text-white text-[24px] sm:text-[28px] md:text-[32px] leading-none hover:scale-110 transition-transform"
-              >
-                ×
-              </button>
-            </div>
-            
-            <div className="flex items-center gap-[10px] sm:gap-[12px] md:gap-[14px] mb-[16px] sm:mb-[20px] md:mb-[24px]">
-              <div 
-                className="size-[35px] sm:size-[40px] md:size-[45px] rounded-[10px] shadow-md flex-shrink-0" 
-                style={{ backgroundColor: selectedColor }}
+                key={index}
+                aria-label={`Ver marcadores parecidos a ${color}`}
+                className="franja flex-1 cursor-pointer"
+                style={{ backgroundColor: color, animationDelay: `${index * 45}ms` }}
+                title={color}
+                onClick={() => handleColorClick(color)}
               />
-              <p className="font-['SF_Pro:Regular',sans-serif] text-[13px] sm:text-[14px] md:text-[15px] text-white/80">
-                {selectedColor}
-              </p>
-            </div>
-            
-            <div className="space-y-[10px] sm:space-y-[12px] md:space-y-[14px]">
-              {markerMatches.map((marker, index) => (
-                <div 
-                  key={index} 
-                  className="bg-[#252543] rounded-[12px] p-[10px] sm:p-[12px] md:p-[14px] flex items-center gap-[10px] sm:gap-[12px] md:gap-[14px] hover:bg-[#2d2d54] transition-colors"
-                >
-                  <div 
-                    className="size-[30px] sm:size-[35px] md:size-[40px] rounded-[8px] shadow-sm shrink-0" 
-                    style={{ backgroundColor: marker.hex }}
-                  />
-                  <div className="flex-1 min-w-0">
-                    <p className="font-['SF_Pro:Bold',sans-serif] text-[13px] sm:text-[14px] md:text-[15px] text-white font-bold">
-                      {marker.brand} {marker.code}
-                    </p>
-                    <p className="font-['SF_Pro:Regular',sans-serif] text-[11px] sm:text-[12px] md:text-[13px] text-white/70 truncate">
-                      {marker.name}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-            
-            {markerMatches.length === 0 && (
-              <p className="font-['SF_Pro:Italic',sans-serif] italic text-[13px] sm:text-[14px] md:text-[15px] text-white/60 text-center py-[16px] sm:py-[20px] md:py-[24px]">
-                No se encontraron marcadores similares
-              </p>
-            )}
+            ))}
           </div>
-        </>
-      )}
-    </div>
+          <p className="m-0 text-[18px] md:text-[20px] text-center"><span className="md:hidden">Tocá un color para ver sus marcadores</span><span className="hidden md:inline">Hacé click en un color para ver sus marcadores</span></p>
+          <BotonOtra modo="paletas" centrado onClick={getNewPalette}>Otra paleta</BotonOtra>
+        </div>
+      </PantallaModo>
+
+        {/* Marker Matches Modal */}
+        {selectedColor && (
+          <>
+            {/* Overlay */}
+            <div 
+              className="fixed inset-0 bg-black/60 backdrop-blur-sm z-20"
+              onClick={() => setSelectedColor(null)}
+            />
+            
+            {/* Modal */}
+            <div className="fixed left-1/2 top-1/2 translate-x-[-50%] translate-y-[-50%] bg-[#1a1a2e] rounded-[20px] p-[20px] sm:p-[25px] md:p-[30px] max-w-[350px] sm:max-w-[400px] md:max-w-[450px] w-[90%] shadow-2xl z-30 max-h-[80vh] overflow-y-auto">
+              <div className="flex justify-between items-center mb-[12px] sm:mb-[15px] md:mb-[18px]">
+                <p className="font-['SF_Pro_Display:Regular',sans-serif] text-[16px] sm:text-[18px] md:text-[20px] text-white font-semibold">
+                  Marcadores similares
+                </p>
+                <button
+                  onClick={() => setSelectedColor(null)}
+                  className="text-white text-[24px] sm:text-[28px] md:text-[32px] leading-none hover:scale-110 transition-transform"
+                >
+                  ×
+                </button>
+              </div>
+              
+              <div className="flex items-center gap-[10px] sm:gap-[12px] md:gap-[14px] mb-[16px] sm:mb-[20px] md:mb-[24px]">
+                <div 
+                  className="size-[35px] sm:size-[40px] md:size-[45px] rounded-[10px] shadow-md flex-shrink-0" 
+                  style={{ backgroundColor: selectedColor }}
+                />
+                <p className="font-['SF_Pro:Regular',sans-serif] text-[13px] sm:text-[14px] md:text-[15px] text-white/80">
+                  {selectedColor}
+                </p>
+              </div>
+              
+              <div className="space-y-[10px] sm:space-y-[12px] md:space-y-[14px]">
+                {markerMatches.map((marker, index) => (
+                  <div 
+                    key={index} 
+                    className="bg-[#252543] rounded-[12px] p-[10px] sm:p-[12px] md:p-[14px] flex items-center gap-[10px] sm:gap-[12px] md:gap-[14px] hover:bg-[#2d2d54] transition-colors"
+                  >
+                    <div 
+                      className="size-[30px] sm:size-[35px] md:size-[40px] rounded-[8px] shadow-sm shrink-0" 
+                      style={{ backgroundColor: marker.hex }}
+                    />
+                    <div className="flex-1 min-w-0">
+                      <p className="font-['SF_Pro:Bold',sans-serif] text-[13px] sm:text-[14px] md:text-[15px] text-white font-bold">
+                        {marker.brand} {marker.code}
+                      </p>
+                      <p className="font-['SF_Pro:Regular',sans-serif] text-[11px] sm:text-[12px] md:text-[13px] text-white/70 truncate">
+                        {marker.name}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              
+              {markerMatches.length === 0 && (
+                <p className="font-['SF_Pro:Italic',sans-serif] italic text-[13px] sm:text-[14px] md:text-[15px] text-white/60 text-center py-[16px] sm:py-[20px] md:py-[24px]">
+                  No se encontraron marcadores similares
+                </p>
+              )}
+            </div>
+          </>
+        )}
+    </>
   );
 }
