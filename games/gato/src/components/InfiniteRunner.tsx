@@ -293,7 +293,10 @@ export default function InfiniteRunner({ onExit }: InfiniteRunnerProps) {
   };
 
   // Función para calcular el tamaño del jugador según el tamaño de pantalla
+  // En pantallas bajas (celular girado) el gato se veía muy chiquito (la imagen tiene mucho aire
+  // alrededor): ahí la caja del gato mide ~40% del alto visible, así el gato dibujado ocupa ~20%.
   const getPlayerSize = () => {
+    if (esPantallaBaja()) return window.innerHeight * 0.4;
     const screenWidth = window.innerWidth;
     if (screenWidth < 768) { // Mobile
       return 135 * escalaPantalla(); // 10% menos que 150 (150 * 0.9 = 135)
@@ -945,7 +948,9 @@ export default function InfiniteRunner({ onExit }: InfiniteRunnerProps) {
       
       // Mover fondo - incrementar continuamente para ver diferentes partes
       setBgPosition((prev) => prev + currentSpeed);
-      setCameraX((prev) => prev + currentSpeed); // Incrementar posición de cámara para cargar obstáculos pre-generados
+      // La cámara avanza en "píxeles del nivel" (sin achicar): así en pantallas bajas los obstáculos
+      // aparecen con la misma frecuencia que en compu (antes tardaban el doble en un celular girado)
+      setCameraX((prev) => prev + speed * f);
 
       // Aplicar física de flotación al jugador
       // Física del vuelo tipo jetpack: mientras apretás, acelera hacia arriba; al soltar, la
@@ -1198,7 +1203,8 @@ export default function InfiniteRunner({ onExit }: InfiniteRunnerProps) {
     if (!gameStarted || gameOver || !obstaclesPreGenerated.current) return;
 
     const screenWidth = window.innerWidth;
-    const LOAD_AHEAD = screenWidth * 2; // Cargar obstáculos 2 pantallas adelante
+    const escala = escalaPantalla(); // nivel → pantalla (en pantallas bajas el nivel se ve más chico)
+    const LOAD_AHEAD = (screenWidth * 2) / escala; // Cargar obstáculos 2 pantallas adelante (en unidades del nivel)
     const LEVEL_WIDTH = 33045; // Ancho total del nivel
     
     const cameraStart = cameraX;
@@ -1233,7 +1239,7 @@ export default function InfiniteRunner({ onExit }: InfiniteRunnerProps) {
           return {
             ...obs,
             id: uniqueId,
-            x: obs.x + loopStart - cameraX // Posición relativa a la cámara
+            x: (obs.x + loopStart - cameraX) * escala // Posición en pantalla relativa a la cámara
           };
         });
       
@@ -1249,7 +1255,7 @@ export default function InfiniteRunner({ onExit }: InfiniteRunnerProps) {
           return {
             ...obs,
             id: uniqueId,
-            x: obs.x + loopStart - cameraX
+            x: (obs.x + loopStart - cameraX) * escala
           };
         });
       
@@ -1265,7 +1271,7 @@ export default function InfiniteRunner({ onExit }: InfiniteRunnerProps) {
           return {
             ...obs,
             id: uniqueId,
-            x: obs.x + loopStart - cameraX
+            x: (obs.x + loopStart - cameraX) * escala
           };
         });
       

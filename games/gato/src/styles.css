@@ -195,7 +195,8 @@ html, body, #root { height: 100%; margin: 0; }
    - Sin rebote ni "tirar para recargar" mientras se juega.
    - Alto real de la pantalla (dvh): descuenta la barra del navegador. */
 html, body {
-  background-color: #4b2b6b;
+  /* Negro: el costado que deja la "isla" del iPhone en horizontal queda negro y la disimula */
+  background-color: #000;
   overscroll-behavior: none;
 }
 html, body, #root {
