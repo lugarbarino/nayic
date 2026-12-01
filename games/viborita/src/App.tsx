@@ -752,8 +752,15 @@ function medidasGrilla() {
 }
 
 function getPlayableHeight(): number {
-  // Usar toda la altura del viewport en todos los dispositivos
-  return window.innerHeight;
+  // Alto que se ve SIN las barras del navegador (100svh). En iPhone la barra de abajo flota
+  // encima de la página: si usáramos todo el alto, la última fila quedaría tapada y la
+  // víbora se vería cortada abajo.
+  const sonda = document.createElement("div");
+  sonda.style.cssText = "position:fixed;top:0;left:0;width:1px;height:100svh;visibility:hidden;pointer-events:none";
+  document.body.appendChild(sonda);
+  const alto = sonda.getBoundingClientRect().height;
+  sonda.remove();
+  return Math.min(alto || window.innerHeight, window.innerHeight);
 }
 
 function getGemSize(gameWidth: number): number {
