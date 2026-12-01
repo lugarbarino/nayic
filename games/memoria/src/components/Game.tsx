@@ -2559,15 +2559,19 @@ function Volteo({
 
   useEffect(() => {
     if (mostrarFrente === cara) return;
-    if (quieto) setCara(mostrarFrente);
-    else setGirando(true);
-  }, [mostrarFrente, cara, quieto]);
+    setGirando(true);
+  }, [mostrarFrente, cara]);
+
+  // Con "reducir movimiento" (opción del celu) no gira: se funde y cambia de cara
+  const animacion = quieto
+    ? { opacity: girando ? 0.15 : 1 }
+    : { rotateY: girando ? 90 : 0, scale: girando ? 1.06 : 1 };
 
   return (
     <motion.div
       style={{ transformPerspective: 700 }}
-      animate={{ rotateY: girando ? 90 : 0, scale: girando ? 1.06 : 1 }}
-      transition={{ duration: 0.16, ease: girando ? "easeIn" : "easeOut" }}
+      animate={animacion}
+      transition={{ duration: quieto ? 0.14 : 0.16, ease: girando ? "easeIn" : "easeOut" }}
       onAnimationComplete={() => {
         if (!girando) return;
         setCara(destino.current);
@@ -2610,6 +2614,22 @@ const RAFAGAS: Record<Efecto, { colores: string[]; cantidad: number; anillo: str
   hojas: { colores: ["#f6a6b8", "#6fbf73", "#ff8fa3", "#4f9a55"], cantidad: 9, anillo: "rgba(120,190,120,0.5)" },
   agua: { colores: ["#cfefff", "#9fd8ff", "#ffffff"], cantidad: 9, anillo: "rgba(140,200,255,0.6)" },
 };
+
+// Versión para "reducir movimiento": nada se desplaza, solo aparece un brillo del color
+// del elemento alrededor de la carta y se apaga.
+function Destello({ tipo }: { tipo: Efecto }) {
+  const r = RAFAGAS[tipo];
+  return (
+    <motion.span
+      aria-hidden="true"
+      className="absolute inset-[-6px] rounded-[28%] pointer-events-none z-20"
+      style={{ boxShadow: `0 0 0 3px ${r.anillo}, 0 0 22px 6px ${r.anillo}` }}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: [0, 1, 0] }}
+      transition={{ duration: 0.8, ease: "easeOut" }}
+    />
+  );
+}
 
 function Rafaga({ tipo }: { tipo: Efecto }) {
   const r = RAFAGAS[tipo];
@@ -2702,17 +2722,17 @@ function GameCard(props: {
     const previo = antes.current;
     const sedesbloqueo = previo.especial && previo.especial !== especial;
     const sedioVuelta = especial && card.isFlipped && !previo.abierta;
-    if (!quieto && (sedesbloqueo || sedioVuelta)) {
+    if (sedesbloqueo || sedioVuelta) {
       const tipo = (sedesbloqueo ? previo.especial : especial) as Especial;
       setRafaga((r) => ({ tipo, n: (r?.n ?? 0) + 1 }));
     }
     // Se formó un par: efecto según el elemento del personaje
     const efectoPar = efectoDePar(card);
-    if (!quieto && efectoPar && card.isMatched && !previo.par) {
+    if (efectoPar && card.isMatched && !previo.par) {
       setRafaga((r) => ({ tipo: efectoPar, n: (r?.n ?? 0) + 1 }));
     }
     antes.current = { especial, abierta: card.isFlipped, par: card.isMatched };
-  }, [especial, card.isFlipped, card.isMatched, quieto]);
+  }, [especial, card.isFlipped, card.isMatched]);
 
   useEffect(() => {
     if (!rafaga) return;
@@ -2723,7 +2743,7 @@ function GameCard(props: {
   return (
     <div className="relative flex shrink-0">
       <CartaBase {...props} />
-      {rafaga && <Rafaga key={rafaga.n} tipo={rafaga.tipo} />}
+      {rafaga && (quieto ? <Destello key={rafaga.n} tipo={rafaga.tipo} /> : <Rafaga key={rafaga.n} tipo={rafaga.tipo} />)}
     </div>
   );
 }
