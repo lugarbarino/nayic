@@ -15,7 +15,7 @@
       ]
     },
     {
-      "source": "/(viborita|tetris|gato|memoria|tateti)/assets/(.*)",
+      "source": "/(viborita|tetris|gato|memoria|tateti|caos)/assets/(.*)",
       "headers": [
         {
           "key": "Cache-Control",

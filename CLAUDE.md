@@ -45,7 +45,8 @@ Sitio de mini juegos en **nayic.com.ar**: una landing y 6 juegos, todos en este 
 - Datos en `landing/src/games.js`: juegos (logo, color, textos, personaje), personajes flotantes y pasos de instalación. Posición de cada personaje en `style.css` (`.pj-<id>`), con valores propios para tablet (≤900px) y celular (≤600px).
 - **Imágenes**: originales en `landing/assets-src/` (NO se publican): `logos/` (logos 3D de cada juego), `personajes/` (gato con burbujas, víbora), `og.png`. `npm run optimize` (en `landing/`) genera los WebP en `public/img/` (`logos/`, `personajes/`, `corazon.webp`, `og.jpg`). La flor, el monstruo, la cruz y el corazón se toman de los originales de los juegos (no se copian); la pieza L de Tetris se arma con la gomita roja del juego. Peso de imágenes: ~460 KB.
 - La víbora es chica (viene del Figma de 266px): si aparece un original más grande, ponerlo en `assets-src/personajes/vibora.png`.
-- **Caché** (en `vercel.json` → `headers`): `/assets/*` y `/<juego>/assets/*` con `immutable` 1 año (Vite les pone hash en el nombre); `/img/*` y `/fonts/*` 30 días (sin hash en el nombre).
+- **404, robots y sitemap** (dic 2026): `landing/public/404.html` (página "Uy, acá no hay nada" con el gato; Vercel la muestra sola), `robots.txt` y `sitemap.xml` con las 7 direcciones de nayic.com.ar. Si se agrega un juego, sumarlo al sitemap.
+- **Caché** (en `vercel.json` → `headers`): `/assets/*` y `/<juego>/assets/*` (los 6 juegos, CAOS incluido) con `immutable` 1 año (Vite les pone hash en el nombre); `/img/*` y `/fonts/*` 30 días (sin hash en el nombre).
 - Colores: fondo `#2b2031`, secciones `#1d171f`, lila `#d7c1e8`. Tipografías: Capriola (títulos) y Plus Jakarta Sans (texto). Giant Boss ya no se usa en la landing.
 - Probar: `npx vite landing` (o `node scripts/build.mjs` y servir `dist/`). Probado a 390, 820 y 1440px.
 
