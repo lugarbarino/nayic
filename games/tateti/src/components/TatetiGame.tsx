@@ -435,9 +435,11 @@ export function TatetiGame({ mode, onBackToMenu, player1Character, player2Charac
       style={{ backgroundImage: "linear-gradient(105.242deg, rgb(12, 14, 23) 0%, rgb(65, 76, 125) 115.08%)" }}
     >
       {/* MOBILE LAYOUT */}
-      <div className="md:hidden relative w-full min-h-dvh flex flex-col items-center justify-center gap-[clamp(16px,4dvh,40px)] px-4 py-6">
+      {/* Celular: la flecha y el turno van fijos arriba de todo (como en los otros juegos);
+          el tablero queda centrado en el resto de la pantalla */}
+      <div className="md:hidden relative w-full min-h-dvh flex flex-col items-center justify-center px-4 pb-6 pt-[calc(clamp(56px,10dvh,80px)+28px)]">
         {/* Header - Botón Salir y Turno de */}
-        <div className={`w-full max-w-[380px] flex items-center justify-between px-[6px] ${winner ? 'blur-sm' : ''}`}>
+        <div className={`absolute top-[max(12px,env(safe-area-inset-top))] left-4 right-4 flex items-center justify-between ${winner ? 'blur-sm' : ''}`}>
           {/* Botón Salir: solo la flecha, grande para el dedo (48px) */}
           <button
             onClick={onBackToMenu}

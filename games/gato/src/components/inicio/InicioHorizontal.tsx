@@ -17,7 +17,7 @@ export default function InicioHorizontal({ onStartClick }: { onStartClick?: () =
   return (
     <div className="absolute inset-0">
       {/* Cartel: centrado, un poco más arriba que el medio para dejar lugar al pie */}
-      <div className={`absolute left-1/2 top-[50%] -translate-x-1/2 -translate-y-1/2 h-[62dvh] ${tactil ? "w-[clamp(340px,42vw,520px)]" : "w-[clamp(420px,54vw,660px)]"}`}>
+      <div className={`absolute left-1/2 top-[50%] -translate-x-1/2 -translate-y-1/2 h-[62dvh] ${tactil ? "w-[clamp(300px,36vw,420px)]" : "w-[clamp(420px,54vw,660px)]"}`}>
         {/* Caja blanca */}
         <div className="absolute inset-0 bg-white rounded-[26px] shadow-[0px_1px_19px_4px_rgba(0,0,0,0.15)] flex flex-col items-center justify-end text-center px-[3vw] pb-[5dvh] gap-[2.2dvh]">
           <p className="whitespace-nowrap font-['Capriola',sans-serif] text-[#4e3767] text-[clamp(20px,7.5dvh,30px)] leading-[1.1]">
