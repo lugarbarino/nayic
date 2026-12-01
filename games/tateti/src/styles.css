@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import '../../_shared/fuentes.css';
+@import '../../_shared/botones.css';
 
 /* Base del juego (lo único que se usaba del tema de Figma Make) */
 @layer base {

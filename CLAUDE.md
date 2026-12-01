@@ -54,10 +54,15 @@ Sitio de mini juegos en **nayic.com.ar**: una landing y 6 juegos, todos en este 
 - Los favicons son de 48x48 (lo que publica Figma). Falta un ícono grande (512x512) para `apple-touch-icon` / pantalla de inicio del celular.
 - Las `og:image` apuntan a `https://nayic.com.ar/...`: funcionan recién cuando el dominio apunte a Vercel.
 
+## Logos de los juegos
+- Los logos 3D nuevos (originales en `landing/assets-src/logos/`) ya están en cada juego (dic 2026): cada uno se colocó en el mismo lugar y tamaño que ocupaba el logo viejo dentro de su imagen, así no se movió ningún diseño. También los de las pantallas de carga de Memoria y Tetris.
+- Quedan con el logo viejo, a propósito: CAOS (su portada usa la versión apilada, y el logo nuevo es horizontal), el logo apilado de Tetris en Ajustes y el recorte con fondo negro de Ajustes de Memoria.
+
 ## Fuentes de los juegos
 - El código de Figma Make pide fuentes con nombres de Figma (`font-['SF_Pro:Bold',sans-serif]`, `Capriola:Regular`, `Inter`…). Figma Sites las cargaba solo; el código exportado no trae ninguna, así que fuera de Figma se veían con la letra genérica del sistema.
 - Solución: `games/_shared/fuentes.css` + `games/_shared/fuentes/*.woff2` (Capriola, Plus Jakarta Sans, Inter; licencia SIL OFL, sacadas de los paquetes `@fontsource` instalados en la raíz). Cada juego lo importa al principio de su CSS (`@import '../../_shared/fuentes.css'`). Los juegos limpios tienen `server.fs.allow: ['..']` en `vite.config.ts` para que funcione en modo dev.
 - **SF Pro** (la más usada) es de Apple y su licencia no permite publicarla: se reemplaza por **Inter**. Con eso Gato quedó igual a Figma salvo diferencias de 1-2px en textos.
+- **Botones en una línea**: `games/_shared/botones.css` (importado en cada juego después de `fuentes.css`) hace que el texto de los botones nunca se parta: los textos de Figma tienen ancho fijo pensado para SF Pro y con Inter algunos no entraban ("Jugar de / nuevo").
 
 ## Celular (todos los juegos)
 - Cada juego tiene en su CSS un bloque "===== Celular =====": `html, body` con el **color de fondo del juego** (así al "rebotar" o en los costados no se ve blanco), `overscroll-behavior: none` (sin rebote ni tirar-para-recargar) y alto mínimo `100dvh`. También `theme-color` en `index.html` con ese color (tiñe la barra del navegador).
@@ -83,6 +88,7 @@ Sitio de mini juegos en **nayic.com.ar**: una landing y 6 juegos, todos en este 
    - **Gato: hecho** (ver `games/gato/CLAUDE.md`). Estaba en blanco fuera de Figma (faltaba la altura); no le faltaban imágenes (el precargador apuntaba a versiones viejas). 47,7 MB → 4,5 MB.
    - **Memoria: hecho** (ver `games/memoria/CLAUDE.md`). Tampoco faltaban imágenes: la pantalla de carga apuntaba a versiones viejas de 40 cartas; ahora usa los mazos del juego. 71 MB → 6,2 MB.
    - **CAOS: hecho** (ver `games/caos/CLAUDE.md`). 37 MB → 2,8 MB.
+   - **Viborita (paso previo, dic 2026)**: sin limpiar todavía, pero sus imágenes ya se publican en WebP: `node scripts/viborita-webp.mjs` convierte `src/assets/*.png` → `src/assets-webp/*.webp` (máx. 1400px) y `vite.config.ts` apunta cada `figma:asset` al WebP. 52 MB → 6,6 MB. Si se agrega o cambia una imagen, volver a correrlo.
    - Sigue: La Viborita. Ya no hace falta re-exportar nada de Figma.
    - Ojo al buscar "versiones correctas" de una imagen: usar solo los archivos que el juego usa de verdad, nunca los `imports/` viejos sin usar (ahí hay versiones desactualizadas con el mismo nombre).
    - El script de reorganizar falla (sin mover nada) si un archivo importa algo que no está en el mapa: suelen ser imports sin usar; borrarlos y volver a correr.

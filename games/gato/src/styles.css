@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import '../../_shared/fuentes.css';
+@import '../../_shared/botones.css';
 
 /* Altura completa: sin esto la caja del juego mide 0px y la página queda en blanco
    (en Figma andaba porque su sistema lo agregaba solo) */
