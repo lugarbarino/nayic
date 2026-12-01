@@ -389,7 +389,8 @@ export default function Start({ onStartClick, soloFondo = false }: { onStartClic
           <img alt="" className="absolute h-[292.73%] left-[-308.18%] max-w-none top-[-69.52%] w-[577.67%]" src={imgAzulMedio6} />
         </div>
       </div>
-      <div className="absolute h-[113px] left-[220px] top-[149px] w-[126px]" data-name="lila medio_1">
+      {/* Piedra redonda: nunca toca el logo. En compu se ubica respecto del centro (500px a la izquierda, como en el diseño de 1440), no del borde; en celular girado (soloFondo) va arriba a la derecha */}
+      <div className={`absolute h-[113px] w-[126px] ${soloFondo ? "left-[85%] top-[3%]" : "left-[calc(50%-500px)] top-[149px]"}`} data-name="lila medio_1">
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           <img alt="" className="absolute h-[410%] left-[-37.95%] max-w-none top-[-224.66%] w-[369.92%]" src={imgLilaMedio1} />
         </div>
