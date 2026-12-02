@@ -202,10 +202,10 @@ html, body, #root {
 .dado-cara::after {
   content: ''; position: absolute; inset: 0; border-radius: inherit;
   background: linear-gradient(145deg, rgba(255, 255, 255, 0.22), transparent 45%, rgba(0, 0, 0, 0.12));
-  box-shadow: inset 0 0 0 calc(var(--lado) * 0.028) #dcae4c; /* borde dorado */
+  box-shadow: inset 0 0 0 calc(var(--lado) * 0.028) #a8771f; /* borde dorado */
 }
 /* Cubo dorado de adentro (esquinas rectas, apenas más chico): tapa los huecos de las esquinas redondeadas */
-.dado-nucleo { position: absolute; inset: 0; background: linear-gradient(135deg, #f7dc8c, #c8952f 40%, #f2cf74 65%, #a97a22); border-radius: 3%; }
+.dado-nucleo { position: absolute; inset: 0; background: linear-gradient(135deg, #d9ad4f, #9a6a18 40%, #c99a3c 65%, #7a5210); border-radius: 3%; }
 .dado-sombra { background: radial-gradient(closest-side, rgba(80, 35, 5, 0.35), transparent); }
 .dado-salta { animation: dado-salta 1.2s cubic-bezier(0.3, 0.6, 0.4, 1) both; }
 .dado-salta-b { animation: dado-salta-b 1.2s cubic-bezier(0.3, 0.6, 0.4, 1) both; }

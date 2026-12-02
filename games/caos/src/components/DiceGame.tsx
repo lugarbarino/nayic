@@ -36,18 +36,19 @@ type Challenge = {
 const pl = (n: number, uno: string, varios: string) => (n === 1 ? uno : varios);
 
 // Todas las consignas del 1 al 16
+// Consignas de lista: el número elige una opción (se muestra sola, como frase). De cantidad: el número es cuántas cosas agregar.
 const allChallenges: Challenge[] = [
   // Consigna 1
   {
     type: 'numbered',
-    title: "Agregar",
+    title: "Un toque extra",
     options: [
-      "Polvo de hada ✨",
-      "Grietas de lava 🔥",
-      "Cristales 💎",
-      "Chispas eléctricas ⚡",
-      "Burbujas 🫧",
-      "Baba alienígena 👽"
+      "Agregá polvo de hada ✨",
+      "Agregá grietas de lava 🔥",
+      "Agregá cristales 💎",
+      "Agregá chispas eléctricas ⚡",
+      "Agregá burbujas 🫧",
+      "Agregá baba alienígena 👽"
     ]
   },
   // Consigna 2
@@ -55,8 +56,8 @@ const allChallenges: Challenge[] = [
     type: 'numbered',
     title: "Nivel de detalle",
     options: [
-      "Mantenelo simple, rellenos planos",
-      "Mantenelo simple, rellenos planos",
+      "Mantenelo simple, con rellenos planos",
+      "Mantenelo simple, con rellenos planos",
       "Agregá texturas, sombras y capas",
       "Agregá texturas, sombras y capas",
       "Agregá detalles finos, luces realistas y texturas pulidas",
@@ -68,12 +69,12 @@ const allChallenges: Challenge[] = [
     type: 'numbered',
     title: "Patrones",
     options: [
-      "Puntos",
-      "Rayas",
-      "Olas",
-      "Ladrillos",
-      "Zig zag",
-      "Animal print"
+      "Agregá puntos",
+      "Agregá rayas",
+      "Agregá olas",
+      "Agregá ladrillos",
+      "Agregá zig zag",
+      "Agregá animal print"
     ]
   },
   // Consigna 4
@@ -81,12 +82,12 @@ const allChallenges: Challenge[] = [
     type: 'numbered',
     title: "Transformación del clima",
     options: [
-      "Soleado intenso ☀️",
-      "Tormenta eléctrica ⛈️",
-      "Lluvia suave 🌧️",
-      "Viento fuerte 💨",
-      "Niebla espesa 🌫️",
-      "Nieve pesada ❄️"
+      "Agregá un sol intenso ☀️",
+      "Agregá una tormenta eléctrica ⛈️",
+      "Agregá lluvia suave 🌧️",
+      "Agregá viento fuerte 💨",
+      "Agregá niebla espesa 🌫️",
+      "Agregá nieve ❄️"
     ]
   },
   // Consigna 5
@@ -94,12 +95,12 @@ const allChallenges: Challenge[] = [
     type: 'numbered',
     title: "Ambientaciones",
     options: [
-      "Submarino 🌊",
-      "Desierto 🏜️",
-      "Montaña ⛰️",
-      "Espacio exterior 🚀",
-      "Bosque mágico 🌲✨",
-      "Ciudad futurista 🌃"
+      "Llevá tu dibujo bajo el agua 🌊",
+      "Llevá tu dibujo al desierto 🏜️",
+      "Llevá tu dibujo a la montaña ⛰️",
+      "Llevá tu dibujo al espacio exterior 🚀",
+      "Llevá tu dibujo a un bosque mágico 🌲✨",
+      "Llevá tu dibujo a una ciudad futurista 🌃"
     ]
   },
   // Consigna 6
@@ -107,12 +108,12 @@ const allChallenges: Challenge[] = [
     type: 'numbered',
     title: "Intervención del tiempo",
     options: [
-      "Amanecer",
-      "Tarde dorada 🌇",
-      "Noche profunda 🌌",
-      "Tiempo acelerado ⏩",
-      "Tiempo congelado 🧊",
-      "Tiempo invertido 🔄"
+      "Que esté amaneciendo 🌅",
+      "Que sea la tarde dorada 🌇",
+      "Que sea noche profunda 🌌",
+      "Que el tiempo vaya acelerado ⏩",
+      "Congelá el tiempo 🧊",
+      "Que el tiempo vaya al revés 🔄"
     ]
   },
   // Consigna 7
@@ -121,11 +122,11 @@ const allChallenges: Challenge[] = [
     title: "Restricciones divertidas",
     options: [
       "No podés usar azul ❌🔵",
-      "Todo debe tener un borde oscuro 🖤",
+      "Todo tiene que tener un borde oscuro 🖤",
       "Nada puede tocarse entre sí 🚫",
-      "Todo debe tener una sombra de color raro 🌈",
-      "Tenés que fusionar 2 objetos 💥",
-      "Tenés que repetir algo 6 veces 🔁"
+      "Todo tiene que tener una sombra de color raro 🌈",
+      "Fusioná 2 objetos 💥",
+      "Repetí algo 6 veces 🔁"
     ]
   },
   // Consigna 8
@@ -133,12 +134,12 @@ const allChallenges: Challenge[] = [
     type: 'numbered',
     title: "Colores",
     options: [
-      "Paleta cálida (rojos, naranjas, amarillos)",
-      "Paleta fría (azules, verdes, violetas)",
-      "Paleta pastel (suave, cremosa, tierna)",
-      "Paleta neón (brillos, alto contraste)",
-      "Paleta tierra (ocres, marrones, verdes apagados)",
-      "Paleta arcoíris (todos los colores, pero una vez cada uno)"
+      "Usá una paleta cálida (rojos, naranjas, amarillos)",
+      "Usá una paleta fría (azules, verdes, violetas)",
+      "Usá una paleta pastel (suave, cremosa, tierna)",
+      "Usá una paleta neón (brillos, alto contraste)",
+      "Usá una paleta tierra (ocres, marrones, verdes apagados)",
+      "Usá una paleta arcoíris (todos los colores, pero una vez cada uno)"
     ]
   },
   // Consigna 9
@@ -258,7 +259,7 @@ export function DiceGame({ onSelectMode, onVolver }: DiceGameProps) {
     >
       {/* Medidas fijas (número y columna de texto) para que nada se corra al tirar */}
       <div className="resultado flex flex-col md:flex-row items-center justify-center gap-3.5 md:gap-16">
-        <p className="md:hidden m-0 font-['Capriola',sans-serif] text-[32px] text-[#703811]">Tu número es:</p>
+        <p className="md:hidden m-0 font-['Capriola',sans-serif] text-[32px] text-[#703811]">El dado dice:</p>
         <button onClick={rollDice} aria-label={`Salió el ${diceValue}. Tirar otra vez`} className="dado-escena relative w-[min(240px,62vw)] h-[min(300px,40dvh)] md:w-[340px] md:h-[440px] shrink-0 flex items-center justify-center">
           <span aria-hidden="true" key={`s${saltos}`} className={`dado-sombra absolute left-1/2 bottom-[8%] w-[62%] h-[8%] -translate-x-1/2 rounded-[50%] ${saltos ? 'sombra-salta' : ''}`} />
           <div aria-hidden="true" className="dado-3d">
@@ -282,15 +283,12 @@ export function DiceGame({ onSelectMode, onVolver }: DiceGameProps) {
           </div>
         </button>
         <div className="flex flex-col items-center md:items-start gap-3 w-[min(340px,88vw)] md:w-[440px] text-center md:text-left">
-          <p className="hidden md:block m-0 font-['Capriola',sans-serif] text-[40px] text-[#703811]">Tu número es:</p>
+          <p className="hidden md:block m-0 font-['Capriola',sans-serif] text-[40px] text-[#703811]">El dado dice:</p>
           <div key={tirada} className={`flex flex-col gap-3 min-h-[92px] md:min-h-[124px] ${claseTexto}`}>
             {currentChallenge.type === 'numbered' && currentChallenge.options ? (
               <>
                 <p className="m-0 font-['Capriola',sans-serif] text-[22px] md:text-[30px] leading-[1.2] text-[#703811]">{currentChallenge.title}</p>
-                <p className="m-0 text-[18px] md:text-[24px] leading-[1.4] text-[#4a250b]">
-                  <span className="inline-flex items-center justify-center w-[1.5em] h-[1.5em] mr-2 rounded-full bg-[#703811] text-white font-['Capriola',sans-serif] text-[0.85em] align-[0.1em]">{diceValue}</span>
-                  {currentChallenge.options[diceValue - 1]}
-                </p>
+                <p className="m-0 text-[18px] md:text-[24px] leading-[1.4] text-[#4a250b]">{currentChallenge.options[diceValue - 1]}</p>
               </>
             ) : (
               <p className="m-0 text-[18px] md:text-[24px] leading-[1.4] text-[#703811]">{currentChallenge.text?.(diceValue)}</p>
