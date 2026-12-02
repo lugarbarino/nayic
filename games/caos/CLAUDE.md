@@ -5,7 +5,7 @@ Ver primero el `CLAUDE.md` de la raíz del repo. Este archivo cubre solo lo prop
 ## Qué es
 Herramienta de juego para dibujar: desde el inicio se elige un modo y da algo al azar.
 - **Retos**: una carta con un desafío ("Modo noche", "Pasado por agua", "Navidad"…).
-- **Paletas**: una paleta de colores con nombre ("Constructivismo"…). Tocando un color se ven marcadores parecidos.
+- **Paletas**: los colores de una obra conocida, con el nombre del cuadro y del artista ("La noche estrellada", de Van Gogh). Tocando un color se ven marcadores parecidos.
 - **Dado** (antes "Números"): un número del 1 al 6 con una consigna ("Nivel de detalle"…).
 Se publica en `/caos/`.
 
@@ -32,6 +32,12 @@ Sale del canvas de Claude "CAOS" (versión D de celu, de Lucía, + la versión d
 - Imágenes: `assets-src/dado/cara-1.png` … `cara-6.png` (600x600, armadas con las imágenes del Figma sobre el color de cada cara) → `src/assets/dado/`.
 - Es un cubo en CSS 3D (`.dado-*` en `styles.css`), apenas inclinado para que se vean 3 caras. Al tirar da 1 o 2 vueltas por eje, salta y cae con rebote (1,2 s); quieto no se mueve. La consigna cambia al caer.
 - Reemplazó a las imágenes de números (`numeros/`), que se borraron.
+
+## Paletas de artistas (dic 2026)
+- Todas las paletas son de obras de artistas (71, en `PalettesGame.tsx`): varias obras por artista, la mitad argentinos y latinoamericanos (Quinquela, Seguí, Fader, Xul Solar, Pettoruti, Berni, Minujín, Molina Campos, Torres García, Frida Kahlo, Rivera, Tarsila, Botero) y clásicos (Van Gogh, Monet, Klimt, Kandinsky, Matisse…).
+- Cada una: `name` (obra), `artista` y de 4 a 8 colores. Se muestran siempre 8 franjas; las que sobran se achican.
+- Los colores los sacó Claude a ojo de cada obra (inspirado en colorlisa.com, sin copiar su lista) y se ajustaron al marcador real más cercano si quedaban lejos.
+- Reemplazaron a las paletas anteriores (escenas para colorear y las originales de Figma); están en el historial de git si se quieren recuperar.
 
 ## Marcadores parecidos (Paletas)
 - Al tocar un color se muestran 3 sugerencias, una por marca: **Copic** (357 colores), **Ohuhu** (468) y **Posca** (50; sin metalizados ni glitter, que en pantalla no se parecen a la tinta).
