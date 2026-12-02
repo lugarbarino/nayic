@@ -33,7 +33,7 @@ export default function InicioHorizontal({ onStartClick }: { onStartClick?: () =
             onClick={onStartClick}
             className="relative mt-[0.5dvh] w-[min(56%,260px)] h-[clamp(44px,16dvh,64px)] rounded-[22px] bg-[#8e3274] text-[#ededed] font-['SF_Pro:Medium',sans-serif] font-[510] text-[clamp(16px,5.5dvh,22px)] cursor-pointer hover:brightness-110 transition-all active:scale-95"
           >
-            Iniciar Juego
+            Empezá a jugar
             <span className="absolute inset-0 pointer-events-none rounded-[inherit] shadow-[inset_0px_-10px_4px_0px_rgba(0,0,0,0.25)]" />
           </button>
         </div>

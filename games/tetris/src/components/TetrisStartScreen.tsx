@@ -159,7 +159,7 @@ export function TetrisStartScreen({ onStart, gameMode = 'clasico', onGameModeCha
                 <p>en tu estrategia</p>
               </div>
               <p className="font-['SF_Pro:Regular_Italic',sans-serif] font-normal italic leading-[25px] relative shrink-0 text-[#8eb0cf] text-[18px] w-full" style={{ fontVariationSettings: "'YAXS' 400" }}>
-                Gira, mueve y acelera antes de que sea demasiado tarde.
+                Girá, mové y acelerá antes de que sea demasiado tarde.
               </p>
             </div>
 
@@ -198,13 +198,13 @@ export function TetrisStartScreen({ onStart, gameMode = 'clasico', onGameModeCha
             </div>
           </div>
 
-          {/* Botón Empeza a jugar */}
+          {/* Botón Empezá a jugar */}
           <div 
             onClick={onStart}
             className="bg-[#0065c1] content-stretch flex h-[71px] items-center justify-center p-[26.59px] relative rounded-[31.908px] shrink-0 w-[257px] cursor-pointer active:bg-[#0056a3] active:scale-95 transition-all"
           >
             <p className="font-['SF_Pro:Medium',sans-serif] font-[510] leading-[32.971px] relative shrink-0 text-[#ededed] text-[25.526px] text-center whitespace-pre-wrap" style={{ fontVariationSettings: "'wdth' 100" }}>
-              Empeza a jugar
+              Empezá a jugar
             </p>
             <div className="absolute inset-0 pointer-events-none rounded-[inherit] shadow-[inset_0px_-14px_18px_0px_rgba(0,0,0,0.25)]" />
           </div>
@@ -241,7 +241,7 @@ export function TetrisStartScreen({ onStart, gameMode = 'clasico', onGameModeCha
               <p>en tu estrategia</p>
             </div>
             <p className="font-['SF_Pro:Regular_Italic',sans-serif] font-normal h-[46px] italic leading-[25px] relative shrink-0 text-[#8eb0cf] text-[18px] w-[368px]" style={{ fontVariationSettings: "'YAXS' 400" }}>
-              Gira, mueve y acelera antes de que sea demasiado tarde.
+              Girá, mové y acelerá antes de que sea demasiado tarde.
             </p>
           </div>
 
@@ -280,13 +280,13 @@ export function TetrisStartScreen({ onStart, gameMode = 'clasico', onGameModeCha
           </div>
         </div>
 
-        {/* Botón Empeza a jugar */}
+        {/* Botón Empezá a jugar */}
         <div 
           onClick={onStart}
           className="bg-[#0065c1] content-stretch flex h-[71px] items-center justify-center p-[26.59px] relative rounded-[31.908px] shrink-0 w-[257px] cursor-pointer hover:bg-[#0056a3] active:scale-95 transition-all"
         >
           <p className="font-['SF_Pro:Medium',sans-serif] font-[510] leading-[32.971px] relative shrink-0 text-[#ededed] text-[25.526px] text-center w-[181.461px] whitespace-pre-wrap" style={{ fontVariationSettings: "'wdth' 100" }}>
-            Empeza a jugar
+            Empezá a jugar
           </p>
           <div className="absolute inset-0 pointer-events-none rounded-[inherit] shadow-[inset_0px_-14px_18px_0px_rgba(0,0,0,0.25)]" />
         </div>

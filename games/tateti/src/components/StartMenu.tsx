@@ -54,7 +54,7 @@ export function StartMenu({ onStartGame }: StartMenuProps) {
             3 fichas por jugador
           </p>
           <p className="font-['SF_Pro_Display',sans-serif] italic text-[#cdcfd3] text-[20px] leading-[28.805px] tracking-[1.6944px]">
-            Muévelas para ganar
+            Movelas para ganar
           </p>
         </div>
 
@@ -149,7 +149,7 @@ export function StartMenu({ onStartGame }: StartMenuProps) {
           className="bg-[#2c44b2] flex h-[clamp(64px,10dvh,86px)] items-center justify-center rounded-[30px] w-full max-w-[310.838px] transition-all duration-200 transform hover:scale-105 hover:bg-[#3a52c7] shadow-[inset_0px_-12px_4px_0px_rgba(0,0,0,0.25)] mt-1"
         >
           <p className="font-['SF_Pro',sans-serif] font-[510] leading-[35.557px] text-[#ededed] text-[27.528px] text-center" style={{ fontVariationSettings: "'wdth' 100" }}>
-            Iniciar juego
+            Empezá a jugar
           </p>
         </button>
 
@@ -207,7 +207,7 @@ export function StartMenu({ onStartGame }: StartMenuProps) {
                 3 fichas por jugador
               </p>
               <p className="font-['SF_Pro_Display',sans-serif] italic text-[#f6f6f6] text-[20px] tracking-[1.8779px] leading-[31.924px]">
-                Muévelas para ganar
+                Movelas para ganar
               </p>
             </div>
 
@@ -314,7 +314,7 @@ export function StartMenu({ onStartGame }: StartMenuProps) {
           "
           style={{ fontVariationSettings: "'wdth' 100" }}
         >
-          Iniciar juego
+          Empezá a jugar
         </button>
 
         {/* Footer */}

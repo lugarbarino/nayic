@@ -206,7 +206,7 @@ function Frame({ onClick }: { onClick?: () => void }) {
       className="bg-[#8e3274] content-stretch flex h-[80px] items-center justify-center p-[26.59px] relative rounded-[31.908px] shrink-0 w-[233px] cursor-pointer hover:brightness-110 transition-all active:scale-95"
     >
       <p className="css-4hzbpn font-['SF_Pro:Medium',sans-serif] font-[510] leading-[32.971px] relative shrink-0 text-[#ededed] text-[25.526px] text-center w-[181.461px]" style={{ fontVariationSettings: "'wdth' 100" }}>
-        Iniciar Juego
+        Empezá a jugar
       </p>
       <div className="absolute inset-0 pointer-events-none rounded-[inherit] shadow-[inset_0px_-14px_4px_0px_rgba(0,0,0,0.25)]" />
     </button>

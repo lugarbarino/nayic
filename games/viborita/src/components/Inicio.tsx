@@ -8,8 +8,8 @@ function Frame6() {
         <p className="leading-[36.4px]">Jugá usando las flechas para moverte</p>
       </div>
       <div className="font-['SF_Pro',sans-serif] italic leading-[23.399px] min-w-full relative shrink-0 text-[#646364] text-[17.697px] w-[min-content]" style={{ fontVariationSettings: "'YAXS' 436" }}>
-        <p className="mb-0">Come las gemas para crecer</p>
-        <p>{`Evita chocarte contigo mismo `}</p>
+        <p className="mb-0">Comé las gemas para crecer</p>
+        <p>No te choques con tu propia cola</p>
       </div>
     </div>
   );
@@ -41,7 +41,7 @@ function Frame({ onStartGame }: { onStartGame: () => void }) {
       className="bg-[#11312c] box-border content-stretch flex gap-[25.526px] h-[79.769px] items-center justify-center p-[26.59px] relative rounded-[31.908px] shrink-0 w-[288.231px] cursor-pointer hover:bg-[#1a3f39] transition-colors"
     >
       <p className="font-['SF_Pro',sans-serif] leading-[32.971px] relative shrink-0 text-[#ededed] text-[25.526px] text-center w-[181.461px]" style={{ fontVariationSettings: "'wdth' 100" }}>
-        Iniciar Juego
+        Empezá a jugar
       </p>
       <div className="absolute inset-0 pointer-events-none shadow-[0px_-14px_4px_0px_inset_rgba(0,0,0,0.25)] rounded-[31.908px]" />
     </button>
