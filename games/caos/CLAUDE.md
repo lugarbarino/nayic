@@ -26,6 +26,9 @@ Sale del canvas de Claude "CAOS" (versión D de celu, de Lucía, + la versión d
   - En Retos y Dado la carta/número y la columna de texto tienen medidas fijas, para que nada se corra al cambiar.
 - La frase de las tarjetas usa la clase `texto-libre` (en `games/_shared/botones.css`) para poder bajar de renglón.
 
+## Retos: mazo sin repetir (dic 2026)
+- Los retos salen al azar pero no se repite ninguno hasta haber visto los 32 (como un mazo mezclado). Cada persona tiene su propio orden, guardado en su navegador (`localStorage`, clave `caos-retos-mazo`), así al volver sigue donde quedó. Al terminar se vuelve a mezclar sin repetir la última carta.
+
 ## Dado 3D (dic 2026)
 - Sale del imprimible de Lucía en Figma ("Imprimibles", nodo 613-46). Caras: 1 flor (rojo), 2 corazones (blanco), 3 en graffiti (violeta), 4 pompones (celeste), 5 mano (blanco), 6 globo (naranja). Opuestas suman 7, como un dado de verdad.
 - Armado igual que el plano del imprimible: el 2 al medio, el 3 arriba, el 4 abajo, el 1 a la izquierda, el 6 a la derecha y el 5 atrás. El 1 (blanco) y el 5 (negro) llevan el número chiquito abajo a la izquierda, en Capriola (`.dado-numero`).
@@ -36,6 +39,7 @@ Sale del canvas de Claude "CAOS" (versión D de celu, de Lucía, + la versión d
 ## Paletas de artistas (dic 2026)
 - Todas las paletas son de obras de artistas (71, en `PalettesGame.tsx`): varias obras por artista, la mitad argentinos y latinoamericanos (Quinquela, Seguí, Fader, Xul Solar, Pettoruti, Berni, Minujín, Molina Campos, Torres García, Frida Kahlo, Rivera, Tarsila, Botero) y clásicos (Van Gogh, Monet, Klimt, Kandinsky, Matisse…).
 - Cada una: `name` (obra), `artista` y de 4 a 8 colores. Se muestran siempre 8 franjas; las que sobran se achican.
+- Se muestran como un **cuadro colgado**: marco dorado, paspartú crema y una placa de museo abajo con la obra y el artista (`.cuadro-*` en `styles.css`). La placa tiene alto fijo para que nada se corra.
 - Los colores los sacó Claude a ojo de cada obra (inspirado en colorlisa.com, sin copiar su lista) y se ajustaron al marcador real más cercano si quedaban lejos.
 - Reemplazaron a las paletas anteriores (escenas para colorear y las originales de Figma); están en el historial de git si se quieren recuperar.
 

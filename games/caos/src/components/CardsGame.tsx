@@ -218,10 +218,33 @@ function precargar(src: string) {
   return precargadas.get(src)!;
 }
 const esperar = (ms: number) => new Promise((r) => setTimeout(r, ms));
+// Mazo mezclado: las cartas salen al azar pero no se repiten hasta que se vieron todas.
+// Cada persona tiene su propio orden y se guarda en su navegador, así al volver sigue
+// donde quedó. Cuando se termina el mazo se vuelve a mezclar (sin repetir la última carta).
+const CLAVE_MAZO = 'caos-retos-mazo';
+const leerMazo = (): string[] => {
+  try {
+    const guardado = JSON.parse(localStorage.getItem(CLAVE_MAZO) || '[]');
+    return Array.isArray(guardado) ? guardado.filter((t) => cards.some((c) => c.title === t)) : [];
+  } catch { return []; }
+};
+const guardarMazo = (mazo: string[]) => {
+  try { localStorage.setItem(CLAVE_MAZO, JSON.stringify(mazo)); } catch { /* sin almacenamiento: igual funciona, solo que no se recuerda */ }
+};
+let mazo: string[] | null = null;
 const otraCarta = (actual?: CardData) => {
-  let c = actual;
-  while (c === actual) c = cards[Math.floor(Math.random() * cards.length)];
-  return c!;
+  if (!mazo) mazo = leerMazo();
+  if (mazo.length === 0) {
+    mazo = cards.map((c) => c.title);
+    for (let i = mazo.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [mazo[i], mazo[j]] = [mazo[j], mazo[i]];
+    }
+    if (actual && mazo[0] === actual.title) mazo.push(mazo.shift()!);
+  }
+  const titulo = mazo.shift()!;
+  guardarMazo(mazo);
+  return cards.find((c) => c.title === titulo)!;
 };
 
 // Cambio de carta: la carta actual sale hacia la izquierda girando y la nueva entra
@@ -229,15 +252,17 @@ const otraCarta = (actual?: CardData) => {
 export function CardsGame({ onSelectMode, onVolver }: CardsGameProps) {
   const [currentCard, setCurrentCard] = useState<CardData>(() => otraCarta());
   const [fase, setFase] = useState<'quieta' | 'sale' | 'entra'>('quieta');
-  const siguiente = useRef<CardData>(otraCarta(currentCard));
+  // La siguiente se saca del mazo una sola vez (no en cada render) y se precarga
+  const siguiente = useRef<CardData | null>(null);
+  if (!siguiente.current) siguiente.current = otraCarta(currentCard);
   const ocupado = useRef(false);
 
-  useEffect(() => { precargar(siguiente.current.image); }, []);
+  useEffect(() => { precargar(siguiente.current!.image); }, []);
 
   const getNewCard = async () => {
     if (ocupado.current) return;
     ocupado.current = true;
-    const nueva = siguiente.current;
+    const nueva = siguiente.current!;
     setFase('sale');
     await Promise.all([esperar(240), precargar(nueva.image)]);
     setCurrentCard(nueva);

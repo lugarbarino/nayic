@@ -208,7 +208,7 @@ export function PalettesGame({ onSelectMode, onVolver }: PalettesGameProps) {
             </div>
           </div>
           {/* Placa del museo: alto fijo para 2 renglones, así lo de abajo no se corre */}
-          <div className="cuadro-placa min-h-[86px] md:min-h-[78px] w-[min(92%,300px)] md:w-[420px]">
+          <div className="cuadro-placa min-h-[86px] md:min-h-[78px] w-[min(92%,300px)] md:w-[600px]">
             <div key={`nombre-${tanda}`} className={tanda ? 'paleta-nombre' : ''}>
               <p className="m-0 font-['Capriola',sans-serif] text-[19px] md:text-[24px] leading-[1.2]">{currentPalette.name}</p>
               <p className="m-0 mt-0.5 text-[14px] md:text-[16px] opacity-75">{currentPalette.artista}</p>
