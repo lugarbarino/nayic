@@ -1,5 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { PantallaModo, BotonOtra, type Modo } from './PantallaModo';
+import imgNoLevantes from '../assets/retos/no-levantes-la-mano.webp';
+import imgColorFavorito from '../assets/retos/tu-color-favorito.webp';
 import img24661 from '../assets/retos/fuera-de-las-lineas.webp';
 import img24662 from '../assets/retos/combina.webp';
 import img24663 from '../assets/retos/modo-fantasma.webp';
@@ -204,6 +206,16 @@ const cards: CardData[] = [
     title: 'Outfit del día',
     instruction: 'Usá colores inspirados en tu outfit de hoy',
     image: img24662
+  },
+  {
+    title: 'No levantes la mano',
+    instruction: 'Coloreá cada parte sin levantar el marcador del papel: todo de un solo trazo',
+    image: imgNoLevantes
+  },
+  {
+    title: 'Tu color favorito',
+    instruction: 'Tu color favorito tiene que aparecer en todo el dibujo, aunque sea un poquito',
+    image: imgColorFavorito
   }
 ];
 

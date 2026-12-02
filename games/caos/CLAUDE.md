@@ -27,7 +27,7 @@ Sale del canvas de Claude "CAOS" (versión D de celu, de Lucía, + la versión d
 - La frase de las tarjetas usa la clase `texto-libre` (en `games/_shared/botones.css`) para poder bajar de renglón.
 
 ## Retos: mazo sin repetir (dic 2026)
-- Los retos salen al azar pero no se repite ninguno hasta haber visto los 32 (como un mazo mezclado). Cada persona tiene su propio orden, guardado en su navegador (`localStorage`, clave `caos-retos-mazo`), así al volver sigue donde quedó. Al terminar se vuelve a mezclar sin repetir la última carta.
+- Los retos salen al azar pero no se repite ninguno hasta haber visto todos (34) (como un mazo mezclado). Cada persona tiene su propio orden, guardado en su navegador (`localStorage`, clave `caos-retos-mazo`), así al volver sigue donde quedó. Al terminar se vuelve a mezclar sin repetir la última carta.
 
 ## Dado 3D (dic 2026)
 - Sale del imprimible de Lucía en Figma ("Imprimibles", nodo 613-46). Caras: 1 flor (rojo), 2 corazones (blanco), 3 en graffiti (violeta), 4 pompones (celeste), 5 mano (blanco), 6 globo (naranja). Opuestas suman 7, como un dado de verdad.
@@ -52,7 +52,7 @@ Sale del canvas de Claude "CAOS" (versión D de celu, de Lucía, + la versión d
 ## Estructura
 ```
 assets-src/          originales PNG (NO se publican)
-  retos/             32 cartas de retos (nombre = texto de la carta)
+  retos/             34 cartas de retos (nombre = texto de la carta)
   dado/              cara-1.png … cara-6.png (caras del dado 3D)
   inicio/            paletas.png y dado.png (imágenes de las tarjetas del inicio)
   marcadores/        catálogos de colores de Copic, Ohuhu y Posca (de ahí sale src/marcadores.ts)
