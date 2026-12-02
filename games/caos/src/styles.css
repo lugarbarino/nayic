@@ -248,3 +248,20 @@ html, body, #root {
 @keyframes fundir-sale { to { opacity: 0; } }
 @keyframes fundir-entra { from { opacity: 0; } }
 @keyframes fundir-entra-b { from { opacity: 0; } }
+
+/* ===== Paletas: el cuadro =====
+   Marco dorado (como el borde del dado), paspartú crema y placa de museo abajo. */
+.cuadro-marco {
+  padding: 12px;
+  background: linear-gradient(135deg, #e6c46a, #a8771f 42%, #e2bd5c 68%, #8a6018);
+  border-radius: 4px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35), inset 0 0 0 2px rgba(255, 255, 255, 0.28), inset 0 0 0 7px rgba(0, 0, 0, 0.14);
+}
+.cuadro-paspartu { background: #f4eee0; padding: 12px; box-shadow: inset 0 2px 7px rgba(0, 0, 0, 0.3); }
+.cuadro-lienzo { overflow: hidden; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); }
+@media (min-width: 768px) { .cuadro-marco { padding: 18px; } .cuadro-paspartu { padding: 20px; } }
+.cuadro-placa {
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  background: #f4eee0; color: #2a2622; border-radius: 3px; padding: 8px 14px;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25), inset 0 0 0 1px rgba(168, 119, 31, 0.45);
+}

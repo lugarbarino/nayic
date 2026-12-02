@@ -174,16 +174,12 @@ export function PalettesGame({ onSelectMode, onVolver }: PalettesGameProps) {
         ayudaCompu="También podés apretar la barra espaciadora para sacar otra"
       >
         <div className="resultado w-full flex flex-col items-center gap-4 md:gap-[22px]">
-          {/* Alto fijo para 2 renglones en celu: la paleta no se corre si el nombre es largo */}
-          <div className="min-h-[104px] md:min-h-[86px] flex items-end justify-center">
-            <p key={`nombre-${tanda}`} className={`m-0 font-['Capriola',sans-serif] text-[28px] md:text-[40px] leading-[1.15] text-center max-w-[340px] md:max-w-none ${tanda ? 'paleta-nombre' : ''}`}>
-              {currentPalette.name}
-              <span className="block mt-1 font-['Plus_Jakarta_Sans',sans-serif] text-[17px] md:text-[20px] font-medium opacity-80">de {currentPalette.artista}</span>
-            </p>
-          </div>
-          {/* Siempre 8 franjas: al cambiar de paleta cada una pasa a su color nuevo en ola, de izquierda a derecha.
-              Si la paleta tiene 4 colores, las 4 que sobran se achican hasta desaparecer. */}
-          <div className="flex w-[min(100%,350px)] md:w-[860px] h-[min(300px,36dvh)] md:h-[340px] rounded-[22px] md:rounded-[26px] overflow-hidden shadow-[0_16px_40px_rgba(0,0,0,.3)]">
+          {/* La paleta se muestra como un cuadro colgado: marco dorado, paspartú y una placa con la obra.
+              Siempre 8 franjas: al cambiar de paleta cada una pasa a su color nuevo en ola, de izquierda a derecha.
+              Si la paleta tiene menos colores, las que sobran se achican hasta desaparecer. */}
+          <div className="cuadro-marco w-[min(100%,340px)] md:w-[820px]">
+            <div className="cuadro-paspartu">
+              <div className="cuadro-lienzo flex h-[min(250px,32dvh)] md:h-[300px]">
             {Array.from({ length: FRANJAS }, (_, index) => {
               const color = currentPalette.colors[index];
               const ultimo = currentPalette.colors[currentPalette.colors.length - 1];
@@ -208,6 +204,15 @@ export function PalettesGame({ onSelectMode, onVolver }: PalettesGameProps) {
                 />
               );
             })}
+              </div>
+            </div>
+          </div>
+          {/* Placa del museo: alto fijo para 2 renglones, así lo de abajo no se corre */}
+          <div className="cuadro-placa min-h-[86px] md:min-h-[78px] w-[min(92%,300px)] md:w-[420px]">
+            <div key={`nombre-${tanda}`} className={tanda ? 'paleta-nombre' : ''}>
+              <p className="m-0 font-['Capriola',sans-serif] text-[19px] md:text-[24px] leading-[1.2]">{currentPalette.name}</p>
+              <p className="m-0 mt-0.5 text-[14px] md:text-[16px] opacity-75">{currentPalette.artista}</p>
+            </div>
           </div>
           <p className="m-0 text-[18px] md:text-[20px] text-center"><span className="md:hidden">Tocá un color para ver sus marcadores</span><span className="hidden md:inline">Hacé click en un color para ver sus marcadores</span></p>
           <BotonOtra modo="paletas" centrado onClick={getNewPalette}>Otra paleta</BotonOtra>
